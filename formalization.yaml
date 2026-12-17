@@ -1,0 +1,97 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: "v0.4"
+project:
+  name: "A 239/192 upper bound for the ring loading constant"
+  description: >-
+    For any finite sequence of nonnegative real pairs (u_i, v_i) with
+    u_i + v_i at most one, a single choice of v_i or -u_i at each position
+    bounds the absolute difference between the prefix and suffix sums at
+    every cut by 239/192. This decreases Jiarui Xu's 249/200 by 1/4800.
+    For any fractional routing on a cycle with demands of size at most D,
+    there exists an unsplittable routing with load increase at most
+    (239/192)D on each edge. The formalization also proves attainment of
+    the sequence infimum and verifies its known lower bound 9/8.
+    The upper proof adapts the winding argument of Xu and the two-reference
+    construction of Jing Qian.
+  authors: ["Zichao Wei"]
+  responsible_maintainers: ["Zichao Wei"]
+  license: "MIT"
+classification:
+  arxiv: ["math.CO", "cs.DM"]
+  msc2020: ["90B10", "05C85"]
+sources:
+  - title: "A 239/192 upper bound for the ring loading constant"
+    type: "other"
+    relationship: "other"
+    location: "notes/proof.md"
+    note: "The Q=48 extension in this repository. The Lean files supply the proof. No priority claim."
+  - title: "A 249/200 rounding bound for ring loading"
+    authors: ["Jiarui Xu"]
+    type: "paper"
+    relationship: "adapts"
+    location: "https://github.com/kryptonite309/ring-loading-249-200/tree/1afd7f6fb730e2bd20ca6e2954052c04d800def7"
+    note: "Immediate source of the proof architecture and most of C95. See notes/provenance.md."
+  - title: "An upper bound below L* + (5/4)D for the ring loading problem"
+    authors: ["Jing Qian"]
+    type: "paper"
+    relationship: "adapts"
+    location: "https://github.com/Civitasmass/ring-loading-19999-16000/tree/0e56915bec39fc3b897e75741e1ed1579b70dfee"
+    note: "Original two-reference development inherited via Xu. MIT notice retained."
+  - title: "The ring loading problem"
+    authors: ["Alexander Schrijver", "Paul Seymour", "Peter Winkler"]
+    type: "paper"
+    relationship: "background"
+    location: "https://homepages.cwi.nl/~lex/files/ring.ssw.pdf"
+    note: "The sequence constant beta and the reduction to pairwise crossings."
+  - title: "Schrijver–Seymour–Winkler ring loading constant"
+    type: "web discussion"
+    relationship: "background"
+    location: "https://github.com/teorth/optimizationproblems/blob/94959b2d7d760d90b6c191120364413267e689b4/constants/95a.md"
+    note: "Problem 95a. The catalogue_interval theorem spells out the defining set."
+  - title: "A twelve-pair example for ring loading"
+    authors: ["Karl Däubel"]
+    type: "web discussion"
+    relationship: "formalizes"
+    location: "https://github.com/google-deepmind/alphaevolve_repository_of_problems/issues/12#issuecomment-6147523981"
+    note: "The known 9/8 lower bound. Earlier 14-pair example by Maks23 in the same discussion."
+related_formalizations:
+  - id: "https://github.com/kryptonite309/ring-loading-249-200/tree/1afd7f6fb730e2bd20ca6e2954052c04d800def7/replay"
+    relationship: "adapts"
+    note: "Based on the Q=50 Lean source. Retains the routing proof and much of the lifting, descent and winding arguments."
+  - id: "https://github.com/Civitasmass/ring-loading-19999-16000/tree/0e56915bec39fc3b897e75741e1ed1579b70dfee"
+    relationship: "builds-on"
+    note: "Upstream of Xu's development."
+status:
+  scope: "Sequence upper bound, simultaneous edgewise rounding, sequence infimum attained and in [9/8, 239/192]. The three Challenge placeholders specify the goals only."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+automation:
+  methods:
+    - method: "agent"
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: "Lean 4.36.0, Mathlib, Lake, Comparator, NanoDa, con-ron, Python source transforms and arithmetic exploration."
+      prompting_notes: >-
+        The user set the research goal and asked for autonomous investigation of
+        public problems. Codex selected this problem, studied the existing papers
+        and proofs, developed the Q=48 changes, edited and checked the Lean
+        formalization, and prepared the exposition and metadata.
+  spend_usd: "not tracked"
+  notes: "The upper proof is a mathematical argument. The finite check for the known lower bound uses decide +kernel."
+fidelity:
+  divergences: >-
+    The upper theorem includes the empty sequence, the catalogue statement
+    starts at length one. Both endpoints of the cut range are included.
+    Cycle endpoints are ordered s_i < t_i, with paths specified by the
+    half-open arc and its complement. Arbitrary D at least zero is allowed.
+    No optimality claim for the coefficient is made.
+review:
+  status: "unchecked"
+  notes: "Local mechanical checks only. The maintainer authorised public archiving. No independent review or registration is claimed."
+alignment:
+  namespace: "RingLoading"
+  statements:
+    - {source: "Sequence bound", lean: "RingLoading.discrepancy_bound", module: "Solution", status: "proved"}
+    - {source: "Simultaneous rounding", lean: "RingLoading.round_edges", module: "Solution", status: "proved"}
+    - {source: "Infimum and comparison", lean: "RingLoading.catalogue_interval", module: "Solution", status: "proved"}
