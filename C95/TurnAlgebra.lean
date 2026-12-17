@@ -21,7 +21,7 @@ def cnt (z ℓ d : ℝ) : ℝ := I z ℓ + I z (ℓ - d)
 def J (z ℓ L k d : ℝ) : ℝ := cnt z ℓ d + (ℓ - L) / (Hval + k)
 
 def Bounds (k d P : ℝ) : Prop :=
-  (0 ≤ k ∧ k ≤ 20) ∧ |d - Hval| ≤ 20 ∧ |P| ≤ k ∧ P ≤ d - Hval ∧ 10+k ≤ hFormal d ∧ d ≤ Hval+k
+  (0 ≤ k ∧ k ≤ 20) ∧ |d - Hval| ≤ 20 ∧ |P| ≤ k ∧ P ≤ d - Hval ∧ 8+k ≤ hFormal d ∧ d ≤ Hval+k
 
 def Rep (k P ℓ L : ℝ) : Prop :=
   P ≤ ℓ ∧ ℓ ≤ P + (Hval + k) ∧ ∃ m : ℤ, ℓ - L = (m : ℝ) * (Hval + k)
@@ -76,13 +76,13 @@ def OneGuard (z ℓ₀ ℓ₁ d L₀ L₁ : ℝ) : Prop :=
    ((z+(hFormal d) < ℓ₀-d → d-Hval+(L₀-L₁) < ℓ₀) ∧ (ℓ₁+(hFormal d) < z → ℓ₁ < Hval-(L₀-L₁))))
 
 def Guard (z ℓ₀ ℓ₁ d L₀ L₁ : ℝ) : Prop :=
-  OneGuard z ℓ₀ ℓ₁ d L₀ L₁ ∨ OneGuard z ℓ₁ ℓ₀ d L₁ L₀
+  ℓ₀-L₀ = ℓ₁-L₁ ∨ OneGuard z ℓ₀ ℓ₁ d L₀ L₁ ∨ OneGuard z ℓ₁ ℓ₀ d L₁ L₀
 
 /-- At a fixed height the two corrected counts agree, even if the lift
 passes a boundary of the representative interval. -/
 theorem J_one {k d P z ℓ₀ ℓ₁ L₀ L₁ : ℝ} (hb : Bounds k d P)
     (hr₀ : Rep k P ℓ₀ L₀) (hr₁ : Rep k P ℓ₁ L₁) (hz : InStrip z)
-    (hf₀ : Far z ℓ₀ d) (hf₁ : Far z ℓ₁ d) (hL : |L₁ - L₀| ≤ 40)
+    (hf₀ : Far z ℓ₀ d) (hf₁ : Far z ℓ₁ d) (hL : |L₁ - L₀| ≤ 38)
     (guard : OneGuard z ℓ₀ ℓ₁ d L₀ L₁) :
     J z ℓ₁ L₁ k d = J z ℓ₀ L₀ k d := by
   have ⟨kl, ku⟩ := hb.1
@@ -125,10 +125,18 @@ theorem J_one {k d P z ℓ₀ ℓ₁ L₀ L₁ : ℝ} (hb : Bounds k d P)
 passes a boundary of the representative interval. -/
 theorem J_eq {k d P z ℓ₀ ℓ₁ L₀ L₁ : ℝ} (hb : Bounds k d P)
     (hr₀ : Rep k P ℓ₀ L₀) (hr₁ : Rep k P ℓ₁ L₁) (hz : InStrip z)
-    (hf₀ : Far z ℓ₀ d) (hf₁ : Far z ℓ₁ d) (hL : |L₁ - L₀| ≤ 40)
+    (hf₀ : Far z ℓ₀ d) (hf₁ : Far z ℓ₁ d) (hL : |L₁ - L₀| ≤ 38)
     (guard : Guard z ℓ₀ ℓ₁ d L₀ L₁) :
     J z ℓ₁ L₁ k d = J z ℓ₀ L₀ k d := by
-  rcases guard with pos|neg
+  rcases guard with same|pos|neg
+  · have eq {p q : ℝ} (l : hFormal d < |z-p|) (h : hFormal d < |z-q|) (e : p-q=L₁-L₀) :
+        I z p = I z q := by
+      unfold I
+      have g := hFormal_min d
+      have step := abs_le.mp hL
+      rcases lt_abs.mp l with a|a <;>rcases lt_abs.mp h with b|b <;>
+        split <;> split <;> first | rfl | linarith
+    rw [J,J,cnt,cnt,eq hf₁.1 hf₀.1 (by linarith),eq hf₁.2 hf₀.2 (by linarith),same]
   · exact J_one hb hr₀ hr₁ hz hf₀ hf₁ hL pos
   rw [abs_sub_comm] at hL
   exact (J_one hb hr₁ hr₀ hz hf₁ hf₀ hL neg).symm
@@ -139,7 +147,7 @@ theorem transport {k d P z₀ z₁ ℓ₀ ℓ₁ L₀ L₁ c ΔK : ℝ} (hb : Bo
     (hr₀ : Rep k P ℓ₀ L₀) (hr₁ : Rep k P ℓ₁ L₁)
     (hz₀ : InStrip z₀) (hz₁ : InStrip z₁)
     (hf₀ : Far z₀ ℓ₀ d) (hf₁ : Far z₁ ℓ₁ d)
-    (hL : |L₁ - L₀| ≤ 40) (hc : (c = ℓ₀ ∧ Guard z₁ ℓ₀ ℓ₁ d L₀ L₁) ∨ (c = ℓ₁ ∧ Guard z₀ ℓ₀ ℓ₁ d L₀ L₁))
+    (hL : |L₁ - L₀| ≤ 38) (hc : (c = ℓ₀ ∧ Guard z₁ ℓ₀ ℓ₁ d L₀ L₁) ∨ (c = ℓ₁ ∧ Guard z₀ ℓ₀ ℓ₁ d L₀ L₁))
     (hg₀ : Far z₀ c d) (hg₁ : Far z₁ c d)
     (hu : I z₁ c - I z₀ c = ΔK)
     (hd : I z₁ (c - d) - I z₀ (c - d) = ΔK) :
@@ -154,23 +162,23 @@ theorem transport {k d P z₀ z₁ ℓ₀ ℓ₁ L₀ L₁ c ΔK : ℝ} (hb : Bo
 
 def OwnFar (z ℓ d P k : ℝ) : Prop :=
   Far z ℓ d ∧
-  (z+hFormal d<ℓ-d → ℓ ≤ P+(Hval+k)-40 → z < -54) ∧
-  (ℓ+hFormal d<z → P+40 ≤ ℓ → 54 < z)
+  (z+hFormal d<ℓ-d → ℓ ≤ P+(Hval+k)-38 → z < -52) ∧
+  (ℓ+hFormal d<z → P+38 ≤ ℓ → 52 < z)
 theorem OwnFar.ordinary {z ℓ d P k : ℝ} (h : OwnFar z ℓ d P k) : Far z ℓ d := h.1
 
-/-- A positive lift drop of at least 40 is already enough. In particular,
+/-- A positive lift drop of at least 38 is already enough. In particular,
 no upper bound on that drop or enumeration of its integer part is needed. -/
 theorem half_lower {k d P z₀ z₁ ℓ₀ ℓ₁ L₀ L₁ : ℝ} (hb : Bounds k d P)
     (hr₀ : Rep k P ℓ₀ L₀) (hr₁ : Rep k P ℓ₁ L₁)
     (hz₀ : InStrip z₀) (hz₁ : InStrip z₁)
     (hf₀ : OwnFar z₀ ℓ₀ d P k) (hf₁ : OwnFar z₁ ℓ₁ d P k)
-    (hL : 40 ≤ L₀ - L₁) (hgap : 42 < |z₁ - z₀|) (hgu : |z₁ - z₀| < Nval - hStar)
+    (hL : 38 ≤ L₀ - L₁) (hgap : 40 < |z₁ - z₀|) (hgu : |z₁ - z₀| < Nval - hStar)
     (hJ : J z₁ ℓ₁ L₁ k d - J z₀ ℓ₀ L₀ k d = 2 * (I z₁ z₀ - 1)) : False := by
   rw [abs_lt] at hgu
   have scaled := congrArg (fun a : ℝ => a * (Hval + k)) hJ
   rw [sub_mul] at scaled
-  have ho : (I z₁ z₀ = 1 ∧ z₀ + 42 < z₁) ∨
-      (I z₁ z₀ = 0 ∧ z₁ + 42 < z₀) := by
+  have ho : (I z₁ z₀ = 1 ∧ z₀ + 40 < z₁) ∨
+      (I z₁ z₀ = 0 ∧ z₁ + 40 < z₀) := by
     rcases lt_abs.mp hgap with v | v
     · exact .inl ⟨ite_eq_left (by linarith : z₀ < z₁), by linarith⟩
     · exact .inr ⟨ite_eq_right (by linarith : ¬ z₀ < z₁), by linarith⟩
@@ -183,8 +191,8 @@ theorem half_lower {k d P z₀ z₁ ℓ₀ ℓ₁ L₀ L₁ : ℝ} (hb : Bounds 
   have ⟨zl₁, zu₁⟩ := hz₁.bounds
   have ⟨le₀, ue₀, _⟩ := hr₀
   have ⟨le₁, ue₁, _⟩ := hr₁
-  have low (b : z₁+hFormal d<ℓ₁-d) (a : ℓ₁ ≤ P+(Hval+k)-40) := hf₁.2.1 b a
-  have high (b : ℓ₀+hFormal d<z₀) (a : P+40 ≤ ℓ₀) := hf₀.2.2 b a
+  have low (b : z₁+hFormal d<ℓ₁-d) (a : ℓ₁ ≤ P+(Hval+k)-38) := hf₁.2.1 b a
+  have high (b : ℓ₀+hFormal d<z₀) (a : P+38 ≤ ℓ₀) := hf₀.2.2 b a
   rcases J_cases (L := L₀) hb hz₀ hf₀.1 with ⟨a, b⟩ | ⟨a, b, c⟩ | ⟨a, b⟩ <;>
     rcases J_cases (L := L₁) hb hz₁ hf₁.1 with ⟨i, j⟩ | ⟨i, j, r⟩ | ⟨i, j⟩ <;>
     rcases ho with ⟨ord, diff⟩ | ⟨ord, diff⟩ <;>
@@ -195,8 +203,8 @@ theorem half {k d P z₀ z₁ ℓ₀ ℓ₁ L₀ L₁ : ℝ} (hb : Bounds k d P)
     (hr₀ : Rep k P ℓ₀ L₀) (hr₁ : Rep k P ℓ₁ L₁)
     (hz₀ : InStrip z₀) (hz₁ : InStrip z₁)
     (hf₀ : OwnFar z₀ ℓ₀ d P k) (hf₁ : OwnFar z₁ ℓ₁ d P k)
-    (hL : 40 ≤ L₀ - L₁) (_hU : L₀ - L₁ < Hval + k)
-    (hgap : 42 < |z₁ - z₀|) (hgu : |z₁ - z₀| < Nval - hStar)
+    (hL : 38 ≤ L₀ - L₁) (_hU : L₀ - L₁ < Hval + k)
+    (hgap : 40 < |z₁ - z₀|) (hgu : |z₁ - z₀| < Nval - hStar)
     (hJ : J z₁ ℓ₁ L₁ k d - J z₀ ℓ₀ L₀ k d = 2 * (I z₁ z₀ - 1)) : False :=
   half_lower hb hr₀ hr₁ hz₀ hz₁ hf₀ hf₁ hL hgap hgu hJ
 

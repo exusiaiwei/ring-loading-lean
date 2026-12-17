@@ -12,7 +12,7 @@ variable (C : TwoRefContext) {i : ℕ} {p s t z y K : ℝ}
 /-- A large gap after a slightly displaced move forces the opposite
 reference move. The displacement is toward the reference. -/
 private theorem fold_motion {a : Row} {P z p K : ℝ} {b c : Bool}
-    (hk : K ≤ Qval) (hd : -20 ≤ a.size-Hval ∧ a.size-Hval ≤ 46)
+    (hk : K ≤ Qval) (hd : -20 ≤ a.size-Hval ∧ a.size-Hval ≤ 44)
     (he : |p+a.step b-z| ≤ 20)
     (hs : if b then z ≤ p+a.step b else p+a.step b ≤ z)
     (hp : |p-P| + |p+a.step b-z| ≤ Nval-K)
@@ -68,9 +68,9 @@ private theorem fold_translated_center (hs : Label s) (hw : Strip C.body (C.w+s)
   rw [add_sub_add_left_eq_sub, C.own_end hs] at h
   linarith [C.r_lt]
 
-theorem fold_translated_sharp {M : ℝ} (hM : 12 ≤ M) (hi : i < C.n) (hs : Label s)
+theorem fold_translated_sharp {M : ℝ} (hM : 10 ≤ M) (hi : i < C.n) (hs : Label s)
     (hp : C.Prefix i s p) (b : Bool) (hz : InStrip z)
-    (hd : -20 ≤ C.body[i].size-Hval ∧ C.body[i].size-Hval ≤ 46)
+    (hd : -20 ≤ C.body[i].size-Hval ∧ C.body[i].size-Hval ≤ 44)
     (hdp : C.body[i].size-Hval ≤ M-C.r)
     (he : |p+C.body[i].step b-z| ≤ 20)
     (hdir : if b then z ≤ p+C.body[i].step b else p+C.body[i].step b ≤ z)
@@ -102,9 +102,9 @@ theorem fold_translated_sharp {M : ℝ} (hM : 12 ≤ M) (hi : i < C.n) (hs : Lab
 /-- Preserve the signed error. A displacement of at most 12 leaves
 the negative side bounded by 12+f. Translation costs M on the
 positive side, whose final test loses f, with f+r=2. -/
-theorem fold_signed {M P : ℝ} (cap : P ≤ 48) (hM : 12 ≤ M) (hi : i < C.n) (hs : Label s)
+theorem fold_signed {M P : ℝ} (cap : P ≤ 46) (hM : 10 ≤ M) (hi : i < C.n) (hs : Label s)
     (hp : C.Prefix i s p) (b : Bool) (hz : InStrip z)
-    (hd : -20 ≤ C.body[i].size-Hval ∧ C.body[i].size-Hval ≤ 46)
+    (hd : -20 ≤ C.body[i].size-Hval ∧ C.body[i].size-Hval ≤ 44)
     (hdp : C.body[i].size-Hval ≤ M-C.r)
     (he : |p+C.body[i].step b-z| ≤ 12)
     (hed : |p+C.body[i].step b-z|+4 ≤ M)
@@ -175,14 +175,13 @@ oriented so the second distance is no smaller. -/
 def SidePrice (s t : ℝ) : Prop :=
   Qval ≤ |s-t| ∧ |s-t| ≤ Qval+2
 
-theorem side_cost (hs : Label s) (ht : Label t) (hd : SidePrice s t)
-    (he : |s+y| ≤ 17+C.r ∨
-      (Hval-17-C.f ≤ sgn s*(s+y) ∧ sgn s*(s+y) ≤ Hval+C.trialBudget-C.f+(|s-t|-Qval))) :
-    Qval-C.trialBudget ≤ C.Phi (t+y) := by
+theorem side_cost {D : ℝ} (_hd0 : 16 ≤ D) (hd1 : D ≤ 17) (hs : Label s) (ht : Label t) (hd : SidePrice s t)
+    (he : |s+y| ≤ D+C.r ∨
+      (Hval-D-C.f ≤ sgn s*(s+y) ∧ sgn s*(s+y) ≤ Hval+(D+4)-C.f+(|s-t|-Qval))) :
+    Qval-(D+4) ≤ C.Phi (t+y) := by
   have hf := C.f_lt
   have hp := C.f_pos
   have ha := C.f_add_r
-  have eq : C.trialBudget = 21+0*C.f := rfl
   obtain ⟨a,b⟩ := hd
   rw [C.phi_eq_min,le_min_iff]
   rcases he with h|⟨l,u⟩
@@ -205,23 +204,22 @@ theorem side_cost (hs : Label s) (ht : Label t) (hd : SidePrice s t)
   rw [abs_of_neg (by linarith : t+y<0)]
   constructor <;>linarith
 
-theorem side_large (hi : i < C.n) (hs : Label s) (ht : Label t) (side : SidePrice s t)
+theorem side_large {D : ℝ} (hd0 : 16 ≤ D) (hd1 : D ≤ 17) (hi : i < C.n) (hs : Label s) (ht : Label t) (side : SidePrice s t)
     (hp : C.Prefix i s p) (b : Bool) (hz : InStrip z)
     (hd : |C.body[i].size-Hval| ≤ 20)
     (hdp : C.body[i].size-Hval ≤ (17+C.f/2))
-    (he : |p+C.body[i].step b-z| ≤ 17)
+    (he : |p+C.body[i].step b-z| ≤ D)
     (_hdist : |p+C.body[i].step b-z| ≤ C.body[i].size-Hval)
     (hdir : if b then z ≤ p+C.body[i].step b else p+C.body[i].step b ≤ z)
-    (hc : C.gap i s p + |p+C.body[i].step b-z| ≤ Nval-(|s|+C.A s-(C.trialBudget-C.f)))
-    (hlo : 19 ≤ |s|) (hhi : |s| ≤ Qval-4 ∨ C.A s ≤ 5/2 ∨ |p+C.body[i].step b-z| ≤ 15) :
-    C.FoldCost (i+1) t z C.trialBudget := by
-  have eq : C.trialBudget = 21+0*C.f := rfl
+    (hc : C.gap i s p + |p+C.body[i].step b-z| ≤ Nval-(|s|+C.A s-((D+4)-C.f)))
+    (hlo : D+2 ≤ |s|) (hhi : |s| ≤ Qval-4 ∨ C.A s ≤ 2 ∨ |p+C.body[i].step b-z| ≤ 14) :
+    C.FoldCost (i+1) t z (D+4) := by
   have hf := C.f_lt
   have hb := C.bridge_step hi hp b
   have finish (y : ℝ) (hy : C.Suffix (i+1) z y)
-      (hu : C.gap C.n s y ≤ Nval-(|s|+C.A s-(C.trialBudget-C.f))) : C.FoldCost (i+1) t z C.trialBudget := by
+      (hu : C.gap C.n s y ≤ Nval-(|s|+C.A s-((D+4)-C.f))) : C.FoldCost (i+1) t z (D+4) := by
     apply C.fold_cost_plain hy
-    apply C.side_cost hs ht side
+    apply C.side_cost hd0 hd1 hs ht side
     have h := (C.splice hb hy).trans_le he
     rw [C.phi_eq_min,min_lt_iff] at h
     rcases h with h|h
@@ -233,26 +231,25 @@ theorem side_large (hi : i < C.n) (hs : Label s) (ht : Label t) (side : SidePric
     rcases hs.cases with c|c
     · have pos : 0<s := by linarith
       simp only [own,A,sgn,ite_eq_left pos,one_mul,abs_of_pos pos] at hu hlo ⊢
-      rcases lt_abs.mp (show Hval-17-C.f < |s+y| by linarith) with u|u <;>
+      rcases lt_abs.mp (show Hval-D-C.f < |s+y| by linarith) with u|u <;>
         constructor <;>linarith
     have neg : s<0 := by linarith
     simp only [own,A,sgn,ite_eq_right neg.not_gt,ite_eq_left neg,neg_one_mul,abs_of_neg neg] at hu hlo ⊢
-    rcases lt_abs.mp (show Hval-17-C.f < |s+y| by linarith) with u|u <;>
+    rcases lt_abs.mp (show Hval-D-C.f < |s+y| by linarith) with u|u <;>
       constructor <;>linarith
-  rcases C.fold_walk hi s hz (K:=|s|+C.A s-(C.trialBudget-C.f)) (by linarith [hs.2,C.A_bounds s]) with
+  rcases C.fold_walk hi s hz (K:=|s|+C.A s-((D+4)-C.f)) (by linarith [hs.2,C.A_bounds s]) with
     hm|⟨y,hy,hu⟩|⟨hg,hw,y,hy,hu⟩
   · have h := C.fold_bridge hb hm
     rw [C.phi_eq_min,C.own_end hs,min_lt_iff] at h
     rcases h with h|h <;>rcases hhi with e|e|e <;> exfalso <;>
       linarith [hs.2,C.A_bounds s,C.f_add_r]
   · exact finish y hy hu
-  exact finish y hy (C.fold_translated_sharp (M:=C.trialBudget-C.f) (by linarith [C.f_lt]) hi hs hp b hz ⟨(abs_le.mp hd).1,by linarith [abs_le.mp hd]⟩
+  exact finish y hy (C.fold_translated_sharp (M:=(D+4)-C.f) (by linarith [C.f_lt]) hi hs hp b hz ⟨(abs_le.mp hd).1,by linarith [abs_le.mp hd]⟩
     (by linarith [C.f_add_r,C.f_pos]) (by linarith) hdir hc hg hw hu)
 
-theorem side_ref (hs : Label s) (ht : Label t) (h : Qval ≤ |s-t| ∧ |s-t| ≤ Qval+2)
+theorem side_ref (D : ℝ) (hs : Label s) (ht : Label t) (h : Qval ≤ |s-t| ∧ |s-t| ≤ Qval+2)
     (hl : 4 ≤ |s|) :
-    Qval-C.trialBudget+(17+C.f+C.A t-|s|) ≤ C.Phi (t+C.own t C.n) := by
-  unfold trialBudget
+    Qval-(D+4)+(D+C.f+C.A t-|s|) ≤ C.Phi (t+C.own t C.n) := by
   rw [C.phi_eq_min,C.own_end ht,le_min_iff]
   have he : |s|+|t|=|s-t| := by
     rcases hs.cases with a|a <;>rcases ht.cases with b|b
@@ -264,15 +261,15 @@ theorem side_ref (hs : Label s) (ht : Label t) (h : Qval ≤ |s-t| ∧ |s-t| ≤
     rcases le_abs.mp h.1 with w|w <;>linarith [abs_le.mp hs.2,abs_le.mp ht.2]
   constructor <;>linarith [C.A_bounds t,C.f_lt,C.f_add_r,C.f_pos]
 
-theorem side_small (hi : i ≤ C.n) (hs : Label s) (ht : Label t) (h : Qval ≤ |s-t| ∧ |s-t| ≤ Qval+2)
-    (hl : 4 ≤ |s|) (hu : |s| ≤ 19) (hp : C.Bridged i s p) (hz : InStrip z) (herr : |p-z| ≤ 17)
-    (hg : C.gap i t z ≤ Nval-(17+C.f+C.A t-|s|)) : C.FoldCost i t z C.trialBudget := by
+theorem side_small {D : ℝ} (hd0 : 16 ≤ D) (hd1 : D ≤ 17) (hi : i ≤ C.n) (hs : Label s) (ht : Label t) (h : Qval ≤ |s-t| ∧ |s-t| ≤ Qval+2)
+    (hl : 4 ≤ |s|) (hu : |s| ≤ D+2) (hp : C.Bridged i s p) (hz : InStrip z) (herr : |p-z| ≤ D)
+    (hg : C.gap i t z ≤ Nval-(D+C.f+C.A t-|s|)) : C.FoldCost i t z (D+4) := by
   have hf := C.f_lt
-  rcases C.fold_walk hi t hz (K:=17+C.f+C.A t-|s|) (by linarith [C.A_bounds t]) with
+  rcases C.fold_walk hi t hz (K:=D+C.f+C.A t-|s|) (by linarith [C.A_bounds t]) with
     hm|⟨y,hy,hg'⟩|⟨hbad,_⟩
-  · exact ⟨_,_,hm,C.side_ref hs ht h hl⟩
+  · exact ⟨_,_,hm,C.side_ref D hs ht h hl⟩
   · apply C.fold_cost_plain hy
-    apply C.side_cost hs ht ⟨h.1,h.2⟩
+    apply C.side_cost hd0 hd1 hs ht ⟨h.1,h.2⟩
     have he := (C.splice hp hy).trans_le herr
     rw [C.phi_eq_min,min_lt_iff] at he
     rcases he with he|he
@@ -284,12 +281,12 @@ theorem side_small (hi : i ≤ C.n) (hs : Label s) (ht : Label t) (h : Qval ≤ 
     · have pos : 0<s := by linarith
       have neg : ¬0<t := by rcases le_abs.mp h.1 with n|n <;>linarith [abs_le.mp ht.2]
       simp only [own,A,sgn,ite_eq_right neg,ite_eq_left pos,one_mul,abs_of_pos pos] at hg' hu ⊢
-      rcases lt_abs.mp (show Hval-17-C.f < |s+y| by linarith) with u|u <;>
+      rcases lt_abs.mp (show Hval-D-C.f < |s+y| by linarith) with u|u <;>
         constructor <;>linarith
     have neg : s<0 := by linarith
     have pos : 0<t := by rcases le_abs.mp h.1 with n|n <;>linarith [abs_le.mp ht.2]
     simp only [own,A,sgn,ite_eq_left pos,ite_eq_right neg.not_gt,ite_eq_left neg,neg_one_mul,abs_of_neg neg] at hg' hu ⊢
-    rcases lt_abs.mp (show Hval-17-C.f < |s+y| by linarith) with u|u <;>
+    rcases lt_abs.mp (show Hval-D-C.f < |s+y| by linarith) with u|u <;>
       constructor <;>linarith
   · exact False.elim (hbad.not_ge hg)
 

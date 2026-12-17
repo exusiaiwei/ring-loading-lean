@@ -114,7 +114,7 @@ theorem lower : (9:ℝ) / 8 ∈ lowerBounds admissible := by
   rw [show -p = p + 2 * (List.ofFn y).sum by unfold p; ring]
   exact reaches sample p y hy ok
 
-theorem upper : (239:ℝ) / 192 ∈ admissible := fun m _ => ring_loading_239_192 m
+theorem upper : (229:ℝ) / 184 ∈ admissible := fun m _ => ring_loading_229_184 m
 
 /-- A fixed input has finitely many possible roundings. If each failed at
 the infimum, even the smallest of their selected violations would give

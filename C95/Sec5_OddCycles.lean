@@ -56,45 +56,45 @@ theorem edge_count {p z w r : ℝ} (hw : 0 < w) (hr : 0 < r ∧ r < w)
 /-- When the correction is large, mark the side on which a nontrivial
 correction forces the actual height into one half of the strip. -/
 def EdgeGuard (half : Bool) (a b x e : ℝ) : Prop :=
-  17 < b → if half then (e-a<b → 0 ≤ x) else (-b<e-a → x≤0)
+  16 < b → if half then (e-a<b → 0 ≤ x) else (-b<e-a → x≤0)
 
-private theorem short_count {p z w r : ℝ} (hw : 113 < w)
-    (hr : -4 < r ∧ r < w+4)
-    (h₁ : r ≤ 4 → -Hval ≤ z-p) (h₂ : w-4 ≤ r → z-p ≤ Hval)
-    (hd : 36 < |z-p| ∧ |z-p| < Nval-36) (hm : ModW w (z-p) r) :
-    z-p = r+(longDelta (w-4) p z - above p z)*w := by
+private theorem short_count {p z w r : ℝ} (hw : 108 < w)
+    (hr : -6 < r ∧ r < w+6)
+    (h₁ : r ≤ 6 → -Hval ≤ z-p) (h₂ : w-6 ≤ r → z-p ≤ Hval)
+    (hd : 34 < |z-p| ∧ |z-p| < Nval-34) (hm : ModW w (z-p) r) :
+    z-p = r+(longDelta (w-6) p z - above p z)*w := by
   obtain ⟨m,e⟩ := hm
   have h := abs_lt.mp hd.2
   have ml : -3 < (m:ℝ) := by apply lt_of_mul_lt_mul_right _ (by linarith : 0 ≤ w);linarith
   have mu : (m:ℝ) < 2 := by apply lt_of_mul_lt_mul_right _ (by linarith : 0 ≤ w);linarith
   have l : -3 < m := by exact_mod_cast ml
   have u : m<2 := by exact_mod_cast mu
-  have c : 4<r ∨ -Hval ≤ z-p := by rcases le_or_gt r 4 with a|a;exact .inr (h₁ a);exact .inl a
-  have d : r<w-4 ∨ z-p ≤ Hval := by rcases le_or_gt (w-4) r with a|a;exact .inr (h₂ a);exact .inl a
+  have c : 6<r ∨ -Hval ≤ z-p := by rcases le_or_gt r 6 with a|a;exact .inr (h₁ a);exact .inl a
+  have d : r<w-6 ∨ z-p ≤ Hval := by rcases le_or_gt (w-6) r with a|a;exact .inr (h₂ a);exact .inl a
   rcases (show m = -2 ∨ m = -1 ∨ m = 0 ∨ m = 1 by omega) with a|a|a|a <;>
     rw [a] at e <;>norm_num at e
-  · have g : w-4<p-z := by rcases d with d|d <;>linarith
+  · have g : w-6<p-z := by rcases d with d|d <;>linarith
     rw [longDelta,ite_eq_right (by linarith),ite_eq_left g,above,Cuts.ind,ite_eq_left (by linarith)]
     linarith
-  · have g : p-z≤w-4 := by rcases c with c|c <;>linarith
+  · have g : p-z≤w-6 := by rcases c with c|c <;>linarith
     have a : z<p := by rcases lt_abs.mp hd.1 with a|a <;>linarith
     rw [longDelta,ite_eq_right (by linarith),ite_eq_right (by linarith),above,Cuts.ind,ite_eq_left (by linarith)]
     linarith
-  · have g : z-p≤w-4 := by rcases d with d|d <;>linarith
+  · have g : z-p≤w-6 := by rcases d with d|d <;>linarith
     have a : p<z := by rcases lt_abs.mp hd.1 with a|a <;>linarith
     rw [longDelta,ite_eq_right (by linarith),ite_eq_right (by linarith),above,Cuts.ind,ite_eq_right (by linarith)]
     linarith
-  have g : w-4<z-p := by linarith
+  have g : w-6<z-p := by linarith
   rw [longDelta,ite_eq_left g,above,Cuts.ind,ite_eq_right (by linarith)]
   linarith
 
 private theorem expanded_count {p z w r : ℝ} (hw : Hval ≤ w)
-    (hr : 6 < r ∧ r < w-6)
-    (hd : |z-p| < Nval-36) (hm : ModW w (z-p) r) :
-    z-p = r+(longDelta (w+6) p z - above p z)*w := by
+    (hr : 8 < r ∧ r < w-8)
+    (hd : |z-p| < Nval-34) (hm : ModW w (z-p) r) :
+    z-p = r+(longDelta (w+8) p z - above p z)*w := by
   have a := edge_count (by linarith : 0<w) ⟨by linarith,by linarith⟩
     (by linarith : |z-p| ≤ 2*w) hm
-  have h : longDelta (w+6) p z = longDelta w p z := by
+  have h : longDelta (w+8) p z = longDelta w p z := by
     obtain ⟨m,e⟩ := hm
     have h := abs_lt.mp hd
     have ml : -3 < (m:ℝ) := by apply lt_of_mul_lt_mul_right _ (by linarith : 0 ≤ w);linarith
@@ -119,7 +119,7 @@ theorem width_error : |R.row.size - W R.row| ≤ 40 := by
   · rw [abs_of_nonneg e, abs_le]; unfold tau; constructor <;> linarith
   · rw [abs_of_nonpos e, abs_le]; unfold tau at *; constructor <;> linarith
 
-theorem radius_info : R.radius < 20 ∧ (17 < R.radius → 113 < W R.row ∧ p0 R.row=0) := by
+theorem radius_info : R.radius < 20 ∧ (16 < R.radius → 108 < W R.row ∧ p0 R.row=0) := by
   have h := R.tau_gt
   by_cases p : 0 ≤ tau R.row
   · have e : R.radius=0 := by unfold radius W k;rw [abs_of_nonneg p];unfold tau;ring
@@ -130,11 +130,12 @@ theorem radius_info : R.radius < 20 ∧ (17 < R.radius → 113 < W R.row ∧ p0 
   unfold tau at *
   exact ⟨by linarith,fun a => ⟨by linarith,z⟩⟩
 
-def cut := if 17 < R.radius then W R.row - 4 else W R.row
-def turned (pos : Bool) : Prop := R.markSign = 1 ∧ R.inc pos 2 (Qval-2)<0
-def gate (pos : Bool) := if R.markSign = 1 ∧ R.inc pos 2 (Qval-2)<0 then W R.row+6 else R.cut
+def cut := if 16 < R.radius then W R.row - 6 else W R.row
+def Sound (pos : Bool) : Prop :=
+  R.markSign = -1 → R.gutter ≤ R.markSign * R.inc pos 2 (Qval-2)
+def gate (pos : Bool) := if R.markSign = 1 ∧ R.inc pos 2 (Qval-2)≤0 then W R.row+8 else R.cut
 
-theorem cut_info : Hval ≤ R.cut ∧ R.row.size ≤ R.cut ∧ W R.row - 4 ≤ R.cut ∧ R.cut ≤ W R.row := by
+theorem cut_info : Hval ≤ R.cut ∧ R.row.size ≤ R.cut ∧ W R.row - 6 ≤ R.cut ∧ R.cut ≤ W R.row := by
   have h := (width_bounds R.row).1
   have h₁ : Hval ≤ W R.row := by unfold W;linarith [R.k_nonneg]
   have h₂ : 2*R.radius = W R.row-R.row.size := by unfold radius;ring
@@ -149,8 +150,8 @@ theorem cut_gate (pos : Bool) : R.cut ≤ R.gate pos := by
 theorem wide_gate (hn : R.markSign = -1) (hp : Hval < R.row.size) (pos : Bool) : R.gate pos = W R.row := by
   have a : 0 ≤ tau R.row := by unfold tau;linarith
   have h : R.radius = 0 := by unfold radius W k;rw [abs_of_nonneg a];unfold tau;ring
-  rw [gate,ite_eq_right (by intro x;linarith [x.1] : ¬(R.markSign=1 ∧ R.inc pos 2 (Qval-2)<0)),
-      cut,ite_eq_right (by linarith : ¬17<R.radius)]
+  rw [gate,ite_eq_right (by intro x;linarith [x.1] : ¬(R.markSign=1 ∧ R.inc pos 2 (Qval-2)≤0)),
+      cut,ite_eq_right (by linarith : ¬16<R.radius)]
 
 theorem input_error (t : ℝ) :
     ∃ e : ℝ, |e - (R.row.u + R.radius)| ≤ R.radius ∧
@@ -263,8 +264,8 @@ theorem raw_exception (pos : Bool) :
   · rw [a, b, raw, R.V_pos .left, R.V_pos .right, wrapBit, ite_eq_right (by norm_num [Qval])]
     simp [inc, lift]
 
-theorem raw_margin (pos : Bool) (j : OddIdx)
-    (ok : ¬(R.markSign=1 ∧ R.inc pos 2 (Qval-2)<0)) :
+theorem raw_margin (pos : Bool) (j : OddIdx) (side : R.Sound pos)
+    (ok : ¬(R.markSign=1 ∧ R.inc pos 2 (Qval-2)≤0)) :
     let r := R.raw (oddCycle pos j) (oddCycle pos (cycNext j))
     (R.markSign = 1 ∧ R.gutter ≤ r ∧ r ≤ W R.row - R.gutter) ∨
     (R.markSign = -1 ∧ R.gutter ≤ -r ∧ -r ≤ W R.row - R.gutter) := by
@@ -273,7 +274,13 @@ theorem raw_margin (pos : Bool) (j : OddIdx)
   by_cases h : j = 0
   · subst j
     rw [R.raw_exception]
-    have hl := (R.outer_alternative pos).resolve_right (fun h => ok ⟨h.1,h.2.2.1⟩)
+    have hl : R.gutter ≤ R.markSign * R.inc pos 2 (Qval-2) := by
+      rcases R.sign_cases with e|e
+      · apply (R.outer_alternative pos).resolve_right
+        intro h
+        rw [e,one_mul] at h
+        exact ok ⟨e,h.1⟩
+      exact side e
     have hu : |R.inc pos 2 (Qval - 2)| ≤ W R.row - R.gutter := by
       apply (R.lift_bound pos (.full .right) (.full .left)).trans
       unfold W liftErr
@@ -295,6 +302,17 @@ end RowMark
 
 namespace Mark
 variable (m : C.Mark)
+
+def Sound (m : C.Mark) (pos : Bool) : Prop := match m with
+  | .row i hi hm => (RowMark.mk (C := C) i hi hm).Sound pos
+  | _ => True
+
+theorem sound_pos (e : m.sign = 1) (pos : Bool) : m.Sound pos := by
+  cases m with
+  | init | final => trivial
+  | row i hi hm =>
+    change (RowMark.mk (C := C) i hi hm).markSign = 1 at e
+    intro g;exfalso;linarith
 
 def radius : C.Mark → ℝ
   | .init => 0
@@ -339,7 +357,7 @@ def gate (m : C.Mark) (pos : Bool) : ℝ := match m with
   | .final => Hval
   | .row i hi hm => (RowMark.mk (C := C) i hi hm).gate pos
 
-private theorem edge_formula (post pos : Bool) (i : OddIdx) (c e f : ℝ) (half : Bool)
+private theorem edge_formula (post pos : Bool) (side : m.Sound pos) (i : OddIdx) (c e f : ℝ) (half : Bool)
     (he : |e-c|≤m.radius) (hf : |f-c|≤m.radius)
     (gs : EdgeGuard half c m.radius (m.actual post (oddCycle pos i)) e)
     (gt : EdgeGuard half c m.radius (m.actual post (oddCycle pos (cycNext i))) f)
@@ -354,14 +372,14 @@ private theorem edge_formula (post pos : Bool) (i : OddIdx) (c e f : ℝ) (half 
   have d := C.fixed_main (m.vertex_le post) (odd_mesh pos (cycNext i)) (odd_mesh pos i)
   rw [rho_sub_comm] at d
   have r := odd_rho pos i
-  have sep : 36 < |m.actual post (oddCycle pos (cycNext i))-m.actual post (oddCycle pos i)| ∧
-      |m.actual post (oddCycle pos (cycNext i))-m.actual post (oddCycle pos i)| < Nval-36 := by
+  have sep : 34 < |m.actual post (oddCycle pos (cycNext i))-m.actual post (oddCycle pos i)| ∧
+      |m.actual post (oddCycle pos (cycNext i))-m.actual post (oddCycle pos i)| < Nval-34 := by
     unfold actual;constructor <;>linarith
   have up := (C.track (m.vertex_le post) (odd_mesh pos i)).path.2.bounds
   have dn := (C.track (m.vertex_le post) (odd_mesh pos (cycNext i))).path.2.bounds
   let u := m.actual post (oddCycle pos i)
   let v := m.actual post (oddCycle pos (cycNext i))
-  have guard (b : 17 < m.radius) :
+  have guard (b : 16 < m.radius) :
       (f<e → -Hval ≤ v-u) ∧ (e<f → v-u ≤ Hval) := by
     specialize gs b
     specialize gt b
@@ -395,14 +413,14 @@ private theorem edge_formula (post pos : Bool) (i : OddIdx) (c e f : ℝ) (half 
     let R : C.RowMark := ⟨j,hj,hm⟩
     let adv := R.raw (oddCycle pos i) (oddCycle pos (cycNext i))+(if R.markSign=1 then 0 else W R.row)
     change ModW (W R.row) (v-u) (adv+(f-e)) at a
-    change 36 < |v-u| ∧ |v-u| < Nval-36 at sep
+    change 34 < |v-u| ∧ |v-u| < Nval-34 at sep
     change -R.radius ≤ e-c ∧ e-c≤R.radius at he
     change -R.radius ≤ f-c ∧ f-c≤R.radius at hf
     change Hval ≤ W R.row at w
     change v-u=adv+(f-e)+(longDelta (R.gate pos) u v - above u v)*W R.row
-    by_cases bad : R.markSign=1 ∧ R.inc pos 2 (Qval-2)<0
+    by_cases bad : R.markSign=1 ∧ R.inc pos 2 (Qval-2)≤0
     · have ov := (R.outer_alternative pos).resolve_left (by rw [bad.1,one_mul];linarith [R.gutter_pos,bad.2])
-      have rr := ov.2.2.2.1
+      have rr := ov.2.zero
       rw [RowMark.gate,ite_eq_left bad]
       have e0 : f-e=0 := by linarith
       by_cases nz : i=0
@@ -413,14 +431,15 @@ private theorem edge_formula (post pos : Bool) (i : OddIdx) (c e f : ℝ) (half 
           obtain ⟨k,l,x,y⟩ := odd_exception
           unfold posCycle at k l
           unfold negCycle at x y
-          obtain ⟨_,_,_,_,p,q⟩ := ov.2
+          have p := ov.2.before
+          have q := ov.2.after
           unfold u v
           cases post <;> cases pos <;>
             simp only [k,l,x,y,RowMark.beginTag,RowMark.endTag,ite_true,ite_false,
               Bool.false_eq_true,show Qval-2-Qval=(-2:ℝ) by ring,show -Qval+2=2-Qval by ring] at p q ⊢ <;>
             first | exact p | exact q
-        rw [adv0,e0,actual,longDelta,ite_eq_right (by linarith [ov.2.1]),
-          ite_eq_right (by linarith [ov.2.1]),above,Cuts.ind,ite_eq_left (by linarith [ov.2.1])]
+        rw [adv0,e0,actual,longDelta,ite_eq_right (by linarith [abs_le.mp ov.2.bound]),
+          ite_eq_right (by linarith [abs_le.mp ov.2.bound]),above,Cuts.ind,ite_eq_left (by linarith [abs_le.mp ov.2.bound])]
         linarith
       have z := abs_le.mp (R.across_error (odd_mesh _ _) (odd_mesh _ _) (odd_across pos nz))
       rw [bad.1,one_mul] at z
@@ -432,19 +451,19 @@ private theorem edge_formula (post pos : Bool) (i : OddIdx) (c e f : ℝ) (half 
       constructor <;> linarith
     have bounds : R.gutter ≤ adv ∧ adv ≤ W R.row-R.gutter := by
       unfold adv
-      rcases R.raw_margin pos i bad with ⟨p,l,h⟩|⟨p,l,h⟩
+      rcases R.raw_margin pos i side bad with ⟨p,l,h⟩|⟨p,l,h⟩
       · rw [ite_eq_left p];constructor <;>linarith
       rw [ite_eq_right (by linarith : R.markSign≠1)];constructor <;>linarith
     rw [RowMark.gate,ite_eq_right bad,RowMark.cut]
     split
     · rename_i k
       have g := guard k
-      have sl : 36 ≤ R.gutter ∨ 2*R.radius<R.gutter := by
+      have sl : 34 ≤ R.gutter ∨ 2*R.radius<R.gutter := by
         unfold RowMark.gutter
-        rcases le_total 36 (2*R.radius+R.extra) with l|l
+        rcases le_total 34 (2*R.radius+R.extra) with l|l
         · left;rw [min_eq_left l]
         right;rw [min_eq_right l];linarith [R.extra_pos]
-      have br : 2*R.radius-4<R.gutter := by rcases sl with l|l <;>linarith [R.radius_info.1]
+      have br : 2*R.radius-6<R.gutter := by rcases sl with l|l <;>linarith [R.radius_info.1]
       apply short_count (R.radius_info.2 k).1 _ _ _ sep a
       · constructor <;>linarith
       · intro lo;exact g.1 (by linarith)
@@ -507,7 +526,7 @@ theorem vertex_errors (post : Bool) :
       exact ⟨x,b,fun t _ => hx t⟩
 
 /-- (13) at either vertex adjoining a row, and also at both vertex marks. -/
-theorem descent_count (post pos : Bool) :
+theorem descent_count (post pos : Bool) (side : m.Sound pos) :
     descents (m.actual post) pos = ((M : ℝ) - m.sign) / 2 + J (m.gate pos) (m.actual post) pos := by
   obtain ⟨c, half,h⟩ := m.vertex_errors post
   have err (i : OddIdx) := h _ (odd_mesh pos i)
@@ -518,7 +537,7 @@ theorem descent_count (post pos : Bool) :
       X (cycNext i) - X i =
         m.advance (oddCycle pos i) (oddCycle pos (cycNext i)) + (E (cycNext i) - E i) +
         (longDelta (m.gate pos) (X i) (X (cycNext i)) - above (X i) (X (cycNext i))) * m.width := by
-    apply m.edge_formula post pos i c (E i) (E (cycNext i)) half (hE i) (hE (cycNext i)) (g i) (g (cycNext i))
+    apply m.edge_formula post pos side i c (E i) (E (cycNext i)) half (hE i) (hE (cycNext i)) (g i) (g (cycNext i))
     · obtain ⟨j, hj⟩ := ((hmod (cycNext i)).sub (hmod i)).trans
         (m.advance_mod (oddCycle pos i) (oddCycle pos (cycNext i))).symm
       exact ⟨j, by rw [← hj]; ring⟩
@@ -556,12 +575,12 @@ def Jent (pos : Bool) := J (B.entMark.gate pos) B.ent pos
 def Jexit (pos : Bool) := J (B.exitMark.gate pos) B.exitHeight pos
 
 theorem ent_descents (pos : Bool) : descents B.ent pos = ((M : ℝ) - 1) / 2 + B.Jent pos := by
-  have h := B.entMark.descent_count true pos
+  have h := B.entMark.descent_count true pos (B.entMark.sound_pos B.ent_pos pos)
   rw [B.ent_pos] at h
   exact h
 
-theorem exit_descents (pos : Bool) : descents B.exitHeight pos = ((M : ℝ) - (-1)) / 2 + B.Jexit pos := by
-  have h := B.exitMark.descent_count false pos
+theorem exit_descents (pos : Bool) (side : B.exitMark.Sound pos) : descents B.exitHeight pos = ((M : ℝ) - (-1)) / 2 + B.Jexit pos := by
+  have h := B.exitMark.descent_count false pos side
   rw [B.exit_neg] at h
   exact h
 
@@ -585,8 +604,8 @@ theorem conserved (pos : Bool) : descents B.ent pos = descents B.exitHeight pos 
   rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib, hz, sub_self, sub_eq_zero] at h
   exact h.symm
 
-theorem J_change (pos : Bool) : B.Jent pos - B.Jexit pos = 1 := by
-  linarith [B.conserved pos, B.ent_descents pos, B.exit_descents pos]
+theorem J_change_ok (pos : Bool) (side : B.exitMark.Sound pos) : B.Jent pos - B.Jexit pos = 1 := by
+  linarith [B.conserved pos, B.ent_descents pos, B.exit_descents pos side]
 end BlockContext
 
 /-! ### Long edges at the entrance -/
@@ -673,7 +692,7 @@ theorem low_down (ht : Mesh t)
 
 /-- Differing steps cannot leave a long edge. The last inequality is (14). -/
 theorem retained (ht : Mesh t) (hs : Mesh s) (h : R.cut < R.output t - R.output s)
-    (safety : W R.row < R.output t-R.output s ∨ 12 ≤ rho (t-s)) :
+    (safety : W R.row < R.output t-R.output s ∨ 14 ≤ rho (t-s)) :
     R.cut < R.input t - R.input s ∧ R.bit t = R.bit s ∧
     R.input t - R.input s - R.row.size < C.U_main := by
   rw [R.step, R.step] at h safety
@@ -1294,13 +1313,154 @@ theorem Jexit_formula (he : B.exitMark = .row R.idx R.hi R.marked)
     have d := ha.spec.2.2
     linarith
 
+end BlockContext
+
+namespace RowMark
+variable (R : C.RowMark)
+
+/-- The only possible nearly diametrical discrepancy between a projected
+and a tracked height would force the controller to make a forbidden move.
+Here the projection is within ten of an end and the width exceeds 117. -/
+private theorem short_tracked {s a : ℝ} (hs : Mesh s) (ha : Mesh a)
+    (wide : 117 < R.row.size)
+    (smallpart : (Hval-10 < R.x s ∧ R.x s=R.input s+ -R.row.u) ∨
+      (R.x s < -Hval+10 ∧ R.x s=R.input s+R.row.v)) :
+    |R.x s-R.output a| < Nval-8 := by
+  have K : R.row.size ≤ Hval+42 := by
+    rw [← R.wide_width (by linarith),W];linarith [R.k_le]
+  have low := (R.mem ha).bounds
+  have high := (R.mem hs).bounds
+  have b := (R.prefix_x hs).2.bounds
+  have b' : -Hval ≤ R.output a ∧ R.output a ≤ Hval :=
+    (C.track R.hi ha).path.2.bounds
+  have cap (y : ℝ) : C.kappa C.U_main y ≤ 42 :=
+    (cap_le C y).trans (by unfold U_main; exact min_le_of_left_le (by norm_num [Qval]))
+  have cut : R.cut ≤ Hval+42 := R.cut_info.2.2.2.trans (by unfold W;linarith [R.k_le])
+  by_contra! bad
+  rw [R.step] at b' bad
+  rcases smallpart with ⟨top,u⟩|⟨bot,v⟩
+  · have bit : R.bit a = false := by
+      by_contra! f
+      rw [Bool.eq_true_of_not_eq_false f,Row.step_up] at bad b'
+      unfold Row.size at wide
+      rcases le_abs.mp bad with l|l <;>linarith
+    rw [bit, Row.step_down] at bad b'
+    have g : R.cut < R.input s-R.input a := by
+      rcases le_abs.mp bad with l|l <;>linarith
+    obtain ⟨y,_,_,_,hy⟩ := R.low_down hs g bit
+    rcases le_abs.mp bad with l|l <;>linarith [cap y,R.row.hu]
+  · have bit : R.bit a = true := by
+      by_contra! f
+      rw [Bool.eq_false_iff.mpr f,Row.step_down] at bad b'
+      unfold Row.size at wide
+      rcases le_abs.mp bad with l|l <;>linarith
+    rw [bit,Row.step_up] at bad b'
+    have g : R.cut < R.input a-R.input s := by
+      rcases le_abs.mp bad with l|l <;>linarith
+    obtain ⟨y,_,_,_,hy⟩ := R.high_up hs g bit
+    rcases le_abs.mp bad with l|l <;>linarith [cap y,R.row.hv]
+
+end RowMark
+namespace BlockContext
+variable (B : C.BlockContext) {R : C.RowMark}
+
+/-- Count only the reliable cycle at first. Its unit of change forces
+an outer continuation for the other small label, contradicting the
+central-partner lemma if the remaining cycle is reversed. -/
+theorem J_change (he : B.exitMark = .row R.idx R.hi R.marked) (pos : Bool) :
+    B.Jent pos - B.Jexit pos = 1 := by
+  have hn := B.exit_neg
+  rw [he] at hn
+  change R.markSign = -1 at hn
+  apply B.J_change_ok
+  rw [he]
+  change R.Sound pos
+  intro _
+  rcases R.outer_alternative pos with h|⟨_,ov⟩
+  · exact h
+  exfalso
+  have hd : 117 < R.row.size := by
+    have r := ov.zero
+    unfold RowMark.radius at r
+    linarith [ov.wide]
+  have hd' : Hval + 16 < R.row.size := by linarith
+  have other : B.exitMark.Sound (!pos) := by
+    rw [he]
+    change R.Sound (!pos)
+    intro _
+    rcases R.outer_alternative (!pos) with h|⟨_,ov'⟩
+    · exact h
+    obtain ⟨b,hb⟩ := R.strong_span .left .right (by norm_num [Qval,Tval])
+    have e : b = pos ∨ b = (!pos) := by cases b <;> cases pos <;> decide
+    rcases e with rfl|e
+    · linarith [ov.bound]
+    rw [e] at hb;linarith [ov'.bound]
+  have spend : R.row.size < R.excGap (!pos) ∨ B.Jent (!pos)=1 := by
+    have hj := B.Jexit_formula he hd' (!pos)
+    have hc := B.J_change_ok (!pos) other
+    have hu := B.Jent_le (!pos)
+    split_ifs at hj
+    · linarith
+    · left;assumption
+    right;linarith
+  have hs := small_mesh pos
+  have ht := large_mesh pos
+  have ha := small_mesh (!pos)
+  have ee : W R.row = R.row.size := R.wide_width (by linarith)
+  have side : (Hval-10 < R.x (small pos) ∧ R.x (small pos)=R.input (small pos)+ -R.row.u) ∨
+      (R.x (small pos)< -Hval+10 ∧ R.x (small pos)=R.input (small pos)+R.row.v) := by
+    have b := ov.before
+    cases pos
+    · have h := ov.bottom (by norm_num [RowMark.endTag,Qval])
+      right
+      norm_num [RowMark.beginTag,RowMark.endTag,small,large,Qval,Row.step_down] at h b ⊢
+      unfold Row.size at ee
+      exact ⟨h.1,by linarith⟩
+    have h := ov.top (by norm_num [RowMark.beginTag])
+    left
+    norm_num [RowMark.beginTag,RowMark.endTag,small,large,Qval,Row.step_up] at h b ⊢
+    unfold Row.size at ee
+    exact ⟨h.1,by linarith⟩
+  have cost : |R.input (large pos) + R.row.step pos - R.x (small pos)| ≤ 8 := by
+    cases pos
+    · have h := (ov.bottom (by norm_num [RowMark.endTag,Qval])).2
+      norm_num [RowMark.beginTag,RowMark.endTag,small,large,Qval] at h ⊢
+      rw [abs_sub_comm,h];simpa only [show Qval-2 = (44:ℝ) by norm_num [Qval]] using ov.bound
+    have h := (ov.top (by norm_num [RowMark.beginTag])).2
+    norm_num [RowMark.beginTag,RowMark.endTag,small,large,Qval] at h ⊢
+    rw [h];simpa only [show Qval-2 = (44:ℝ) by norm_num [Qval]] using ov.bound
+  have outer := R.near_outer hs ht (by rw [rho_sub_comm,exc_rho];norm_num [qval,Qval]) pos (by linarith)
+  have cen {x y : ℝ} (hp : C.Prefix (R.idx+1) (small (!pos)) x)
+      (hy : C.Suffix (R.idx+1) x y) (d : |R.x (small pos)-x| < Nval-8)
+      (o : C.Outer (small (!pos)) y) : False := by
+    have z := RowMark.central_partner R.hi ha ht
+      (by cases pos <;>norm_num [large,small,Qval]) (s:=small pos)
+      (by cases pos <;>norm_num [small]) (C.bridge_step R.hi (R.controlled ht).path pos)
+      (show |R.input (large pos) + R.row.step pos - R.x (small pos)| ≤ 16 by linarith)
+      (R.prefix_x hs).2 d outer hp hy
+    unfold Outer at o
+    linarith [C.r_lt,C.f_lt]
+  rcases spend with hl|hi
+  · have leg := R.small_legal (!pos) hl
+    obtain ⟨y,hy⟩ := C.frontier_continue R.hi leg
+    have oo := R.small_outer hd' hl (R.small_in (!pos) hl) hy
+    apply cen (C.prefix_step R.hi (R.controlled ha).path leg) hy _ oo
+    have hu := (R.anti_exit hd' (!pos)).2
+    rw [Bool.not_not] at hu ⊢
+    have K : R.row.size ≤ Hval+42 := by rw [← ee,W];linarith [R.k_le]
+    rw [abs_lt]
+    constructor <;>linarith [abs_lt.mp hu,abs_le.mp cost]
+  exact cen (C.track R.hi ha).path (C.fixed_suffix R.hi ha)
+    (R.short_tracked hs ha hd side) (B.ent_inc _ hi).1
+
+
 /-- Each cycle spends exactly one unit, either at the entrance or at the exit. -/
 theorem alternative (he : B.exitMark = .row R.idx R.hi R.marked)
     (hd : Hval + 16 < R.row.size) (pos : Bool) :
     (R.row.size < R.excGap pos ∧ B.Jexit pos = -1 ∧ B.Jent pos = 0) ∨
     (|R.excGap pos| ≤ R.row.size ∧ B.Jexit pos = 0 ∧ B.Jent pos = 1) := by
   have hj := B.Jexit_formula he hd pos
-  have hc := B.J_change pos
+  have hc := B.J_change he pos
   have hu := B.Jent_le pos
   split_ifs at hj
   · exfalso; linarith
@@ -1709,7 +1869,7 @@ theorem alternative8 (he : B.exitMark = .row R.idx R.hi R.marked)
     (R.row.size < R.excGap pos ∧ B.Jexit pos = -1 ∧ B.Jent pos = 0) ∨
     (|R.excGap pos| ≤ R.row.size ∧ B.Jexit pos = 0 ∧ B.Jent pos = 1) := by
   have hj := B.Jexit_formula8 he hd pos
-  have hc := B.J_change pos
+  have hc := B.J_change he pos
   have hu := B.Jent_le pos
   split_ifs at hj
   · exfalso; linarith
@@ -1733,8 +1893,8 @@ def inset (pos : Bool) : ℝ := if pos then Qval-3 else -Qval+3
 theorem inset_mesh (pos : Bool) : Mesh (inset pos) := by
   refine ⟨by cases pos <;> norm_num [inset,Label,Qval], ?_⟩
   cases pos
-  · norm_num [inset,Qval];simpa using OnMesh.int (-45)
-  · norm_num [inset,Qval];simpa using OnMesh.int 45
+  · norm_num [inset,Qval];simpa using OnMesh.int (-43)
+  · norm_num [inset,Qval];simpa using OnMesh.int 43
 
 theorem face_inset (pos : Bool) : face pos (inset pos) = -Qval+3 := by
   cases pos <;> norm_num [face,inset,Qval]
@@ -1755,7 +1915,7 @@ namespace RowMark
 variable (R : C.RowMark)
 
 private theorem spread {s t : ℝ} (hs : Mesh s) (ht : Mesh t) :
-    R.output s - R.output t < R.row.size + 44 := by
+    R.output s - R.output t < R.row.size + 42 := by
   rcases le_or_gt (R.output s - R.output t) (W R.row) with l|l
   · linarith [abs_le.mp R.width_error]
   obtain ⟨_,e,h⟩ := R.retained hs ht (R.cut_info.2.2.2.trans_lt l) (.inl l)
@@ -1763,7 +1923,7 @@ private theorem spread {s t : ℝ} (hs : Mesh s) (ht : Mesh t) :
   linarith [show C.U_main ≤ Qval-4 from min_le_left _ _]
 
 private theorem signed_spread (pos : Bool) {s t : ℝ} (hs : Mesh s) (ht : Mesh t) :
-    face pos (R.output s) - face pos (R.output t) < R.row.size + 44 := by
+    face pos (R.output s) - face pos (R.output t) < R.row.size + 42 := by
   cases pos
   · exact R.spread hs ht
   · simp only [face,ite_true,neg_sub_neg]
@@ -1772,13 +1932,14 @@ private theorem signed_spread (pos : Bool) {s t : ℝ} (hs : Mesh s) (ht : Mesh 
 /-- The long output at the entrance pins the two possible large ends
 to the same interval.  An arbitrary final step gives the upper bound. -/
 private theorem entrance_band (pos : Bool) {t : ℝ} (ht : Mesh t)
+    (hr : 40 ≤ rho (t-small (!pos)))
     (h : R.cut < face pos (R.output (large (!pos))) - face pos (R.output (small (!pos))))
     (hb : R.bit (small (!pos)) = (!pos))
-    (hc : 46 ≤ C.Phi (t+C.height C.n (small (!pos)))) :
-    46 < face pos (R.output t) - face pos (R.output (small (!pos))) ∧
-    face pos (R.output t) - face pos (R.output (small (!pos))) ≤ 116 := by
+    (hc : 44 ≤ C.Phi (t+C.height C.n (small (!pos)))) :
+    44 < face pos (R.output t) - face pos (R.output (small (!pos))) ∧
+    face pos (R.output t) - face pos (R.output (small (!pos))) ≤ 110 := by
   have hy := C.fixed_suffix R.hi (small_mesh (!pos))
-  have test (c : Bool) : 46 < |R.input t+R.row.step c - R.output (small (!pos))| :=
+  have test (c : Bool) : 44 < |R.input t+R.row.step c - R.output (small (!pos))| :=
     hc.trans_lt (C.splice (C.bridge_step R.hi (R.controlled ht).path c) hy)
   have sep := test (R.bit t)
   rw [← R.step,← face_abs_sub pos] at sep
@@ -1794,8 +1955,9 @@ private theorem entrance_band (pos : Bool) {t : ℝ} (ht : Mesh t)
   have step := face_step pos R.row
   have bound := R.signed_spread pos ht (small_mesh (!pos))
   rcases (show R.bit t = pos ∨ R.bit t = (!pos) by cases pos <;> cases R.bit t <;> simp) with b|b
-  · have bd := strip_distance (R.mem ht) (R.mem (small_mesh (!pos)))
-    rw [← face_abs_sub pos,abs_le] at bd
+  · have bd : |R.input t-R.input (small (!pos))| < Nval-rho (t-small (!pos))+8 :=
+      (C.fixed_main R.hi.le ht (small_mesh (!pos))).2
+    rw [← face_abs_sub pos,abs_lt] at bd
     rw [R.step, R.step, b, hb, face_add, face_add] at big
     linarith
   rw [R.step t,b,face_add] at big bound
@@ -1821,8 +1983,8 @@ private theorem bend_edge {s t : ℝ} (hs : Mesh s) (ht : Mesh t) (hd : Qval-5 �
 private theorem entrance_bands (pos : Bool) (hinc : B.Jent (!pos) = 1) {ξ : ℝ}
     (he : face pos (C.height C.n (small (!pos))) = Hval-2+ξ) (hl : -C.f < ξ) (hh : ξ < 1-C.f) :
     ∀ t, Mesh t → (t=large pos ∨ t=inset pos) →
-      46 < face pos (B.ent t)-face pos (B.ent (small (!pos))) ∧
-      face pos (B.ent t)-face pos (B.ent (small (!pos))) ≤ 116 := by
+      44 < face pos (B.ent t)-face pos (B.ent (small (!pos))) ∧
+      face pos (B.ent t)-face pos (B.ent (small (!pos))) ≤ 110 := by
   obtain ⟨_,S,e,b,_⟩ := B.ent_inc _ hinc
   rw [Jent,exc_J _ (B.ent_short (!pos))] at hinc
   have long : S.cut < face pos (S.output (large (!pos))) - face pos (S.output (small (!pos))) := by
@@ -1841,7 +2003,12 @@ private theorem entrance_bands (pos : Bool) (hinc : B.Jent (!pos) = 1) {ξ : ℝ
   intro t ht g
   unfold ent entVertex
   rw [e]
-  apply S.entrance_band pos ht long eq
+  have rd : 40 ≤ rho (t-small (!pos)) := by
+    rw [rho_sub_comm]
+    rcases g with rfl|rfl
+    · rw [large_opposite];norm_num [Qval]
+    rw [inset_opposite];norm_num [Qval]
+  apply S.entrance_band pos ht rd long eq
   rw [C.phi_eq_min,← face_abs pos,face_add,he,le_min_iff]
   rcases g with rfl|rfl
   · rw [face_large,abs_of_pos (by linarith [C.f_lt] : 0 < -Qval+2+(Hval-2+ξ))]
@@ -1850,11 +2017,11 @@ private theorem entrance_bands (pos : Bool) (hinc : B.Jent (!pos) = 1) {ξ : ℝ
   constructor <;> linarith [C.f_lt,C.f_add_r]
 
 private theorem bend_same {s a b e : ℝ} (pos : Bool)
-    (ha : 46 < face pos a-face pos e ∧ face pos a-face pos e ≤ 116)
-    (hb : 46 < face pos b-face pos e ∧ face pos b-face pos e ≤ 116)
-    (sa : 35 < |s-a|) (sb : 35 < |s-b|) :
+    (ha : 44 < face pos a-face pos e ∧ face pos a-face pos e ≤ 110)
+    (hb : 44 < face pos b-face pos e ∧ face pos b-face pos e ≤ 110)
+    (sa : 33 < |s-a|) (sb : 33 < |s-b|) :
     above s a + above a e = above s b + above b e := by
-  have low : -70 < a-b ∧ a-b < 70 := by
+  have low : -66 < a-b ∧ a-b < 66 := by
     cases pos <;> simp only [face,ite_true,ite_false,Bool.false_eq_true] at ha hb <;>
       constructor <;> linarith
   have eq : above s a = above s b := by
@@ -2071,7 +2238,7 @@ private theorem bend_exit (pos : Bool) {s a b e d : ℝ}
     (dl : Hval+17 < d) (du : d ≤ Hval+20)
     (ha : d+Qval-10 < face pos a-face pos s)
     (ea : |e-a| < d-Qval+8) (eb : |e-b| < d-Qval+9)
-    (la : Qval-4 < |e-a|) (lb : Qval-9 < |e-b|) (ia : InStrip s) (ie : InStrip e)
+    (la : Qval-4 < |e-a|) (lb : Qval-5 < |e-b|) (sb : 33 < |s-b|) (ia : InStrip s) (ie : InStrip e)
     (eq : above s a + above a e = above s b + above b e) :
     d < face pos b-face pos s ∧
     0 < face pos b-face pos e ∧ face pos b-face pos e < d := by
@@ -2083,7 +2250,9 @@ private theorem bend_exit (pos : Bool) {s a b e d : ℝ}
   have h : 0 < face pos a-face pos e := by rcases lt_abs.mp la with h|h <;>linarith
   have h' : 0 < face pos b-face pos e := by
     by_contra! rev
-    have g : face pos s < face pos b := by linarith
+    have g : face pos s < face pos b := by
+      rw [← face_abs_sub pos] at sb
+      rcases lt_abs.mp sb with m|m <;>linarith
     have z : face pos b < face pos e := by rcases lt_abs.mp lb with h|h <;>linarith
     cases pos <;>simp only [face,ite_true,Bool.false_eq_true,ite_false] at ha h rev g z <;>
       unfold above Cuts.ind at eq <;>split_ifs at eq <;>linarith
@@ -2139,12 +2308,17 @@ theorem exit_tuned (hexit : B.exitMark = .row R.idx R.hi R.marked) : tau R.row �
   have opp : small (!pos)*inset pos ≤ 0 := by cases pos <;>norm_num [small,inset,Qval]
   have ee := R.exit_opposite (by linarith) hs ht opp
     (by cases pos <;>norm_num [small,inset,Qval]) (by rw [inset_opposite];linarith)
-  have ell := (C.fixed_main R.hi.le hs ht).1
+  have q := C.joint_directed (b:=2) C.main_valid C.fixedHist R.hi.le (indexOf (inset pos)) (indexOf (small (!pos)))
+  rw [index_val ht,index_val hs] at q
+  have ell := (q (C.inner_budget (by cases pos <;>norm_num [small,Qval])) (opposite_direction opp)).1
+  rw [abs_sub_comm] at ell
+  have sbb := (C.fixed_main R.hi.le (small_mesh pos) ht).1
+  rw [inset_gap] at sbb
   rw [inset_opposite] at ee ell
   change _ < |R.input _ - R.input _| at ell
   obtain ⟨hdec',gap⟩ := bend_exit pos (by linarith [C.f_pos]) du (s:=R.input (small pos)) (a:=R.input (large pos))
     (b:=R.input (inset pos)) (e:=R.input (small (!pos))) hlow j (by linarith) i
-    (by linarith) (R.mem (small_mesh pos)) (R.mem hs) transfer
+    (by linarith) (by linarith) (R.mem (small_mesh pos)) (R.mem hs) transfer
   have new := R.inset_upper hd pos hdec'
   rw [abs_sub_comm,← face_abs_sub pos] at new
   exact R.feed_drop pos (j:=1) (by norm_num) ht (by rw [face_inset];constructor <;>linarith) dl hf2 hdec'

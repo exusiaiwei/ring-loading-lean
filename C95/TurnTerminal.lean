@@ -14,13 +14,13 @@ open Turn
 variable {C : TwoRefContext} (B : C.BlockContext)
 
 theorem last_cut (hf : B.exitMark = .final) (hm : @GoodMarks C)
-    (i : ℤ) (hi : i%46 = 45) (hn : B.sheet (i+1) = B.sheet i) :
+    (i : ℤ) (hi : i%44 = 43) (hn : B.sheet (i+1) = B.sheet i) :
     B.lastValue (i+1) - B.lastValue i ≤ 1 := by
   obtain ⟨h₁,h₂,_⟩ := lab_cut hi
-  have g {m : ℤ} (h : |lab m| = 46) : B.TurnGap (lab m) 0 := by
+  have g {m : ℤ} (h : |lab m| = 44) : B.TurnGap (lab m) 0 := by
     apply B.last_test hf (lab_mesh m) (by norm_num [InStrip, Hval])
     rw [add_zero]
-    linarith only [C.phi_lower (z:=lab m) (d:=46) h.ge (by linarith)]
+    linarith only [C.phi_lower (z:=lab m) (d:=44) h.ge (by linarith)]
   have hi₁ := g (m:=i) (by rw [h₁]; norm_num)
   have hi₂ := g (m:=i+1) (by rw [h₂]; norm_num)
   have hz := B.turn_nojump hm hn hi₁ hi₂ (C.edgeBudget_bounds _ _).1
@@ -92,7 +92,7 @@ theorem exclude_final (hf : B.exitMark = .final) : False := by
   obtain ⟨i, hn⟩ := terminalHalf B.sheet B.lastValue B.sheet_period
     (B.sheet_step hm) (B.sheet_mono hm) B.last_period (B.last_edges hf hm) (B.last_cut hf hm)
   have hb : Bounds 0 Hval 0 := by norm_num [Bounds,hFormal,Hval]
-  have hd : 40 ≤ lastLift i - lastLift (i+23) := by
+  have hd : 38 ≤ lastLift i - lastLift (i+22) := by
     unfold lastLift
     rw [loc_anti]
     linarith

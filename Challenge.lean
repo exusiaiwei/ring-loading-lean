@@ -23,7 +23,7 @@ theorem discrepancy_bound (m : ℕ) (u v : Fin m → ℝ)
     ∃ z : Fin m → ℝ, (∀ i, z i = v i ∨ z i = -u i) ∧
       ∀ k : Fin (m + 1),
         |(∑ i : Fin m with i.val < k.val, z i) -
-          (∑ i : Fin m with k.val ≤ i.val, z i)| ≤ 239 / 192 := by
+          (∑ i : Fin m with k.val ≤ i.val, z i)| ≤ 229 / 184 := by
   sorry
 
 /-- Demands have size at most D. From any fractional routing, route each
@@ -35,7 +35,7 @@ theorem round_edges {m n : ℕ} (s t : Fin m → Fin n) (u v : Fin m → ℝ)
       (∀ i, a i + b i = u i + v i) ∧ (∀ i, a i = 0 ∨ b i = 0) ∧
       ∀ e : Fin n,
         (∑ i : Fin m, if s i ≤ e ∧ e < t i then a i else b i) ≤
-          (∑ i : Fin m, if s i ≤ e ∧ e < t i then u i else v i) + (239 / 192) * D := by
+          (∑ i : Fin m, if s i ≤ e ∧ e < t i then u i else v i) + (229 / 184) * D := by
   sorry
 
 /-- The infimum in problem 95a is admissible. Its lower bound uses the
@@ -47,8 +47,8 @@ theorem catalogue_interval :
         ∀ k : Fin (m + 1),
           |(∑ i : Fin m with i.val < k.val, z i) -
             (∑ i : Fin m with k.val ≤ i.val, z i)| ≤ c}
-    IsLeast A (sInf A) ∧ (9:ℝ)/8 ≤ sInf A ∧ sInf A ≤ (239:ℝ)/192 ∧
-      (249:ℝ)/200 - 239/192 = 1/4800 := by
+    IsLeast A (sInf A) ∧ (9:ℝ)/8 ≤ sInf A ∧ sInf A ≤ (229:ℝ)/184 ∧
+      (249:ℝ)/200 - 229/184 = 1/2300 := by
   sorry
 
 end

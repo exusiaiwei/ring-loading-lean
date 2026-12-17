@@ -34,24 +34,24 @@ theorem turn_half_contradiction (hmarks : @GoodMarks C) {i : ℤ}
     (hb : Bounds k d P)
     (hr : ∀ m, Rep k P (ℓ m) (L m))
     (hf : ∀ m, OwnFar (B.Z m) (ℓ m) d P k)
-    (hL : 40 ≤ L i - L (i+23))
+    (hL : 38 ≤ L i - L (i+22))
     (hg : ∀ j ≤ B.blockRows.length,
-      42 < |B.trackPath (lab (i+23)) j - B.trackPath (lab i) j|)
-    (hn : ∀ m, i ≤ m → m < i+23 → B.sheet (m+1) = B.sheet m)
-    (he : ∀ m, i ≤ m → m < i+23 →
+      40 < |B.trackPath (lab (i+22)) j - B.trackPath (lab i) j|)
+    (hn : ∀ m, i ≤ m → m < i+22 → B.sheet (m+1) = B.sheet m)
+    (he : ∀ m, i ≤ m → m < i+22 →
       Turn.J (B.Z (m+1)) (ℓ (m+1)) (L (m+1)) k d - 2 * B.Kt (m+1) =
       Turn.J (B.Z m) (ℓ m) (L m) k d - 2 * B.Kt m) : False := by
-  obtain ⟨hu,h⟩ := B.forward_compare (lab_mesh (i+23)) (lab_mesh i) (fun j hj => by linarith only [hg j hj])
+  obtain ⟨hu,h⟩ := B.forward_compare (lab_mesh (i+22)) (lab_mesh i) (fun j hj => by linarith only [hg j hj])
   have hx := B.X_grows hmarks (B.sheet_constant (by omega) hn)
-  change above (B.Z (i+23)) (B.Z i) - above (B.X (i+23)) (B.X i) =
-    B.Kt (i+23) - B.Kt i at h
-  have ho : above (B.X (i+23)) (B.X i) = 1 := ite_eq_left hx
+  change above (B.Z (i+22)) (B.Z i) - above (B.X (i+22)) (B.X i) =
+    B.Kt (i+22) - B.Kt i at h
+  have ho : above (B.X (i+22)) (B.X i) = 1 := ite_eq_left hx
   rw [ho] at h
   have ht := equal_ends (f := fun m => Turn.J (B.Z m) (ℓ m) (L m) k d - 2 * B.Kt m)
-    (i := i) (j := i+23) (by omega) he
-  refine Turn.half_lower hb (hr i) (hr (i+23)) (B.Z_in i) (B.Z_in (i+23))
-    (hf i) (hf (i+23)) hL (hg _ le_rfl) (hu _ le_rfl) ?_
-  show _ = 2 * (above (B.Z (i+23)) (B.Z i) - 1)
+    (i := i) (j := i+22) (by omega) he
+  refine Turn.half_lower hb (hr i) (hr (i+22)) (B.Z_in i) (B.Z_in (i+22))
+    (hf i) (hf (i+22)) hL (hg _ le_rfl) (hu _ le_rfl) ?_
+  show _ = 2 * (above (B.Z (i+22)) (B.Z i) - 1)
   linarith only [h, ht]
 
 end C95.TwoRefContext.BlockContext

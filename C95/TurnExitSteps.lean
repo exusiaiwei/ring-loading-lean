@@ -13,7 +13,7 @@ open Turn
 variable {C : TwoRefContext} {R : C.RowMark}
 
 private theorem short_limits (R : C.RowMark) (h : tau R.row ≤ -3) :
-    |R.F 2-R.G 2| ≤ k R.row/2+4 ∧ |R.F 46-R.G 46| ≤ k R.row/2+4 := by
+    |R.F 2-R.G 2| ≤ k R.row/2+4 ∧ |R.F 44-R.G 44| ≤ k R.row/2+4 := by
   let p := R.F 2-R.G 2
   let q := R.G (Qval-2)-R.F (Qval-2)
   have hp : |p| ≤ k R.row/2+8 := R.paired (.full .left)
@@ -33,12 +33,12 @@ private theorem short_limits (R : C.RowMark) (h : tau R.row ≤ -3) :
     rw [rho_eq_abs (by norm_num [Qval])]; norm_num [Qval]
   refine ⟨(R.small_signed Half.left.mesh Half.left.other (by norm_num) (by norm_num [Qval])
     rs hp mp).1 h,?_⟩
-  rw [abs_sub_comm,show (46:ℝ)=Qval-2 by norm_num [Qval]]
+  rw [abs_sub_comm,show (44:ℝ)=Qval-2 by norm_num [Qval]]
   exact (R.small_signed Half.right.other Half.right.mesh (by norm_num [Qval])
     (by norm_num [Qval]) rt hq mq).1 h
 
-private theorem substantial {w u z : ℝ} (hw : 112 < w) (lo : w+38 < u)
-    (hi : u < 156) (m : ModW w (-u) z) (h : z ≤ 6) : z ≤ -38 := by
+private theorem substantial {w u z : ℝ} (hw : 108 < w) (lo : w+36 < u)
+    (hi : u < 150) (m : ModW w (-u) z) (h : z ≤ 8) : z ≤ -36 := by
   by_contra! h'
   have e : ModW w (w-u) z := ModW.trans ⟨1,by rw [Int.cast_one]; ring⟩ m
   have eq := e.eq_of_lt (by rw [abs_lt];constructor <;>linarith)
@@ -48,17 +48,17 @@ namespace BlockContext
 variable (B : C.BlockContext)
 private theorem long_limit (hexit : B.exitMark = .row R.idx R.hi R.marked)
     (hs : R.markSign = -1) (high : 16 < tau R.row) :
-    R.F 46-R.F 2 ≤ -38 ∨ R.G 46-R.G 2 ≤ -38 := by
+    R.F 44-R.F 2 ≤ -36 ∨ R.G 44-R.G 2 ≤ -36 := by
   have hd : Hval+16 < R.row.size := by unfold tau at high;linarith
   have wd : W R.row = R.row.size := by unfold W k;rw [abs_of_pos (by linarith : 0 < tau R.row)];unfold tau;ring
   obtain ⟨pos,hl,_⟩ := B.exit_decrease hexit hd
   obtain ⟨z,y,hy,ho,hg,hsize⟩ := B.extra_strip hexit hd pos hl
-  have low : W R.row+38 < R.excGap pos := by
+  have low : W R.row+36 < R.excGap pos := by
     by_contra! bad
     exact R.no_large_decrease pos hl (by linarith [C.f_lt]) hy ho hg hsize
   have u := R.retrospective_upper hd pos hl (B:=4) (by norm_num) (by linarith [C.A_bounds (large pos),C.f_lt])
   rw [← R.abs_excGap] at u
-  have h : R.excGap pos < 156 := by linarith [le_abs_self (R.excGap pos)]
+  have h : R.excGap pos < 150 := by linarith [le_abs_self (R.excGap pos)]
   have l := R.outer_margin pos
   obtain ⟨f,g,_⟩ := R.modular_data wd
   cases pos
@@ -73,7 +73,7 @@ private theorem long_limit (hexit : B.exitMark = .row R.idx R.hi R.marked)
 
 private theorem exit_jumps (hexit : B.exitMark = .row R.idx R.hi R.marked)
     (hd : k R.row ≤ 20) :
-    |R.V 2-R.V (-2)| ≤ 36 ∧ |R.V (-46)+R.markSign*W R.row-R.V 46| ≤ 36 := by
+    |R.V 2-R.V (-2)| ≤ 36 ∧ |R.V (-44)+R.markSign*W R.row-R.V 44| ≤ 36 := by
   by_cases sm : k R.row ≤ 16
   · exact ⟨R.jump_zero.trans ((min_le_left _ _).trans (by linarith)),
       R.jump_wrap.trans ((min_le_left _ _).trans (by linarith))⟩
@@ -108,7 +108,7 @@ private theorem exit_jumps (hexit : B.exitMark = .row R.idx R.hi R.marked)
 
 theorem exit_steps (hexit : B.exitMark = .row R.idx R.hi R.marked)
     (hd : k R.row ≤ 20) (i : ℤ) : |R.phase (i+1)-R.phase i| ≤ 36 := by
-  by_cases hc : i % 46 = 45
+  by_cases hc : i % 44 = 43
   · obtain ⟨ha,hb,_,_⟩ := lab_cut hc
     rw [RowMark.phase,RowMark.phase,RowMark.VPeriod,RowMark.VPeriod,ha,hb,period_cut hc,Int.cast_add,Int.cast_one]
     convert (B.exit_jumps hexit hd).2 using 2

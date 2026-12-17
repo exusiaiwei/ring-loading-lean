@@ -66,7 +66,7 @@ private theorem recover_gap
     (hdir : 0 ≤ t * (t - s)) (hanti : |t - s| = Qval)
     (hu : C.kappa U_short t ≤ (if 0 < t then R.row.u else R.row.v))
     (j : ℕ) (hj : j ≤ B.blockRows.length) :
-    42 < |B.trackPath s j - B.trackPath t j| := by
+    40 < |B.trackPath s j - B.trackPath t j| := by
   have he : B.exitVertex = R.idx := by rw [exitVertex, hexit]; rfl
   have hp := B.track_end_prefix ht
   rw [he] at hp
@@ -91,7 +91,7 @@ private theorem positive_partner
     (hd : k R.row ≤ 20) {s : ℝ} (ht : Mesh t) (hs : Mesh s)
     (htp : 0 < t) (hsm : s < 0) (hpair : t - s = Qval)
     (j : ℕ) (hj : j ≤ B.blockRows.length) :
-    42 < |B.trackPath s j - B.trackPath t j| := by
+    40 < |B.trackPath s j - B.trackPath t j| := by
   have hr : |t-s| = Qval := by rw [abs_of_pos (by linarith), hpair]
   by_cases hu : C.kappa U_short t ≤ R.row.u
   · exact B.recover_gap hexit hd ht hs
@@ -112,14 +112,14 @@ private theorem positive_partner
 theorem row_partner_gap
     (hexit : B.exitMark = .row R.idx R.hi R.marked)
     (hd : k R.row ≤ 20) (i : ℤ) (j : ℕ) (hj : j ≤ B.blockRows.length) :
-    42 < |B.trackPath (lab (i+23)) j - B.trackPath (lab i) j| := by
+    40 < |B.trackPath (lab (i+22)) j - B.trackPath (lab i) j| := by
   rcases lab_pair i with ⟨h, e⟩ | ⟨h, e⟩
   · have a := abs_le.mp (lab_mesh i).1.2
-    exact B.positive_partner hexit hd (lab_mesh i) (lab_mesh (i+23)) h
+    exact B.positive_partner hexit hd (lab_mesh i) (lab_mesh (i+22)) h
       (by linarith) (by linarith) j hj
   · have a := abs_le.mp (lab_mesh i).1.2
     rw [abs_sub_comm]
-    exact B.positive_partner hexit hd (lab_mesh (i+23)) (lab_mesh i)
+    exact B.positive_partner hexit hd (lab_mesh (i+22)) (lab_mesh i)
       (by linarith) h (by linarith) j hj
 
 end BlockContext

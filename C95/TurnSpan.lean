@@ -30,8 +30,8 @@ theorem strong_full : ∃ b : Bool, Qval - 12 ≤ R.markSign * R.inc b 2 (Qval -
 
 theorem strong_rise (hs : Half s) (ht : Half t) (hd : Qval - 4 ≤ t-s)
     (hpos : R.markSign = 1) :
-    (R.F s < R.F t ∨ (R.F t-R.F s = R.x t-R.x s ∧ -6 ≤ R.F t-R.F s)) ∧
-    (R.G s < R.G t ∨ (R.G t-R.G s = R.x (t-Qval)-R.x (s-Qval) ∧ -6 ≤ R.G t-R.G s)) := by
+    (R.F s < R.F t ∨ (R.F t-R.F s = R.x t-R.x s ∧ -8 ≤ R.F t-R.F s)) ∧
+    (R.G s < R.G t ∨ (R.G t-R.G s = R.x (t-Qval)-R.x (s-Qval) ∧ -8 ≤ R.G t-R.G s)) := by
   have a : s=2 := by linarith [ht.1,hs.1]
   have b : t=Qval-2 := by linarith [ht.1,hs.1]
   subst s t
@@ -40,24 +40,24 @@ theorem strong_rise (hs : Half s) (ht : Half t) (hd : Qval - 4 ≤ t-s)
     · rw [hpos,one_mul] at h
       change R.gutter ≤ R.F (Qval-2)-R.F 2 at h
       left;linarith [R.gutter_pos]
-    exact .inr ⟨h.2.2.2.2.1.symm,h.2.1⟩
+    exact .inr ⟨(h.2.projected (by rw [hpos,one_mul] at h; exact h.1)).symm,(abs_le.mp h.2.bound).1⟩
   rcases R.outer_alternative false with h|h
   · rw [hpos,one_mul] at h
     change R.gutter ≤ R.G (Qval-2)-R.G 2 at h
     left;linarith [R.gutter_pos]
-  exact .inr ⟨h.2.2.2.2.1.symm,h.2.1⟩
+  exact .inr ⟨(h.2.projected (by rw [hpos,one_mul] at h; exact h.1)).symm,(abs_le.mp h.2.bound).1⟩
 
 private theorem turn_cross_arith {σ d f g F G : ℝ}
     (he : σ = 1 ∨ σ = -1)
     (h₀ : |f-g| ≤ d/2+8) (h₁ : |F-G| ≤ d/2+8)
-    (h₂ : |f-G| ≤ 44+3*(d/2+4)) (h₃ : |F-g| ≤ 44+3*(d/2+4))
-    (hd : d ≤ Tval) (hl : 38 < d → σ*(f-G+σ*(96+d)/2) ≤ 58 ∧ σ*(g-F+σ*(96+d)/2) ≤ 58)
-    (hb : 36 ≤ σ*(F-f) ∨ 36 ≤ σ*(G-g)) :
-    |f-G+σ*(96+d)/2| ≤ min (d+20) 58 ∧ |g-F+σ*(96+d)/2| ≤ min (d+20) 58 ∧
-    (σ = -1 → f-G+σ*(96+d)/2 ≤ d+8 ∧ g-F+σ*(96+d)/2 ≤ d+8) := by
+    (h₂ : |f-G| ≤ 42+3*(d/2+4)) (h₃ : |F-g| ≤ 42+3*(d/2+4))
+    (hd : d ≤ Tval) (hl : 36 < d → σ*(f-G+σ*(92+d)/2) ≤ 58 ∧ σ*(g-F+σ*(92+d)/2) ≤ 58)
+    (hb : 34 ≤ σ*(F-f) ∨ 34 ≤ σ*(G-g)) :
+    |f-G+σ*(92+d)/2| ≤ min (d+20) 58 ∧ |g-F+σ*(92+d)/2| ≤ min (d+20) 58 ∧
+    (σ = -1 → f-G+σ*(92+d)/2 ≤ d+8 ∧ g-F+σ*(92+d)/2 ≤ d+8) := by
   rw [abs_le] at h₀ h₁ h₂ h₃
-  have h : d ≤ 38 ∨ σ*(f-G+σ*(96+d)/2) ≤ 58 ∧ σ*(g-F+σ*(96+d)/2) ≤ 58 := by
-    by_cases e : 38 < d
+  have h : d ≤ 36 ∨ σ*(f-G+σ*(92+d)/2) ≤ 58 ∧ σ*(g-F+σ*(92+d)/2) ≤ 58 := by
+    by_cases e : 36 < d
     · exact .inr (hl e)
     exact .inl (le_of_not_gt e)
   rcases he with rfl | rfl <;> rcases h with h | h <;> rcases hb with hb | hb <;>
@@ -72,9 +72,9 @@ private theorem turn_cross_bounds :
     (R.markSign = -1 → R.F 2 - R.G (Qval-2) + R.markSign * W R.row / 2 ≤ k R.row + 8 ∧
       R.G 2 - R.F (Qval-2) + R.markSign * W R.row / 2 ≤ k R.row + 8) := by
   obtain ⟨b, hb⟩ := R.strong_full
-  have strong : 36 ≤ R.markSign*(R.F (Qval-2)-R.F 2) ∨
-      36 ≤ R.markSign*(R.G (Qval-2)-R.G 2) := by
-    rw [show Qval-12=36 by norm_num [Qval]] at hb
+  have strong : 34 ≤ R.markSign*(R.F (Qval-2)-R.F 2) ∨
+      34 ≤ R.markSign*(R.G (Qval-2)-R.G 2) := by
+    rw [show Qval-12=34 by norm_num [Qval]] at hb
     cases b
     · exact .inr hb
     · exact .inl hb
@@ -82,10 +82,10 @@ private theorem turn_cross_bounds :
     (R.paired (.full .right)) ?_ ?_ R.k_le (R.jump_large strong) strong
   · have h₁ := R.F_anchor Half.left
     have h₂ := R.G_anchor Half.right
-    have h₃ := R.F_anchor (show Half 25 from ⟨by norm_num [Qval],by simpa using OnMesh.int 25⟩)
-    have g := abs_sub_le (R.F 2) (R.G 23) (R.G (Qval-2))
-    have r := abs_sub_le (R.G 23) (R.F 25) (R.G (Qval-2))
-    rw [abs_sub_comm (R.G 23) (R.F 25),abs_sub_comm (R.F 25) (R.G (Qval-2))] at r
+    have h₃ := R.F_anchor (show Half 24 from ⟨by norm_num [Qval],by simpa using OnMesh.int 24⟩)
+    have g := abs_sub_le (R.F 2) (R.G 22) (R.G (Qval-2))
+    have r := abs_sub_le (R.G 22) (R.F 24) (R.G (Qval-2))
+    rw [abs_sub_comm (R.G 22) (R.F 24),abs_sub_comm (R.F 24) (R.G (Qval-2))] at r
     norm_num [Qval] at h₁ h₂ h₃ g r ⊢
     linarith
   · have h₁ := R.pivot2 Half.right Half.mid (by norm_num [Qval]) (by norm_num [Qval])
@@ -102,22 +102,22 @@ theorem jump_zero : |R.V 2 - R.V (-2)| ≤ min (k R.row + 20) 58 := by
     sub_sub_eq_add_sub, add_sub_right_comm]
   exact R.turn_cross_bounds.1
 
-theorem jump_wrap : |R.V (-46) + R.markSign * W R.row - R.V 46| ≤ min (k R.row + 20) 58 := by
-  rw [show (-46 : ℝ) = 2 - Qval by norm_num [Qval],
-    show (46 : ℝ) = Qval - 2 by norm_num [Qval], R.V_neg .left, R.V_pos .right]
+theorem jump_wrap : |R.V (-44) + R.markSign * W R.row - R.V 44| ≤ min (k R.row + 20) 58 := by
+  rw [show (-44 : ℝ) = 2 - Qval by norm_num [Qval],
+    show (44 : ℝ) = Qval - 2 by norm_num [Qval], R.V_neg .left, R.V_pos .right]
   convert R.turn_cross_bounds.2.1 using 2
   ring
 
 theorem jump_upper (hs : R.markSign = -1) :
     R.V 2 - R.V (-2) ≤ k R.row + 8 ∧
-    R.V (-46) + R.markSign * W R.row - R.V 46 ≤ k R.row + 8 := by
+    R.V (-44) + R.markSign * W R.row - R.V 44 ≤ k R.row + 8 := by
   have h := R.turn_cross_bounds.2.2 hs
   constructor
   · rw [show (-2 : ℝ) = Qval - 2 - Qval by ring, R.V_pos .left, R.V_neg .right,
       sub_sub_eq_add_sub, add_sub_right_comm]
     exact h.1
-  rw [show (-46 : ℝ) = 2 - Qval by norm_num [Qval],
-    show (46 : ℝ) = Qval - 2 by norm_num [Qval], R.V_neg .left, R.V_pos .right]
+  rw [show (-44 : ℝ) = 2 - Qval by norm_num [Qval],
+    show (44 : ℝ) = Qval - 2 by norm_num [Qval], R.V_neg .left, R.V_pos .right]
   linarith [h.2]
 
 end RowMark

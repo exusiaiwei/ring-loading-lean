@@ -27,9 +27,9 @@ theorem fold_antipodes (hs : Label s) (ht : Label t) (he : |s-t| = Qval) :
   · rcases he with h | h <;> linarith
 
 private theorem fold_cut_end {D : ℝ} (hd : 4 ≤ D) (hd' : D ≤ 22)
-    (ht : Label t) (ht' : |t| = 46)
+    (ht : Label t) (ht' : |t| = 44)
     (hy : InStrip y) (he : |y| < D ∨ Hval-D < |y|)
-    (hg : C.gap C.n t y ≤ Nval-(D+C.A t)) : Qval-(D+4+C.f) ≤ C.Phi (t+y) := by
+    (hg : C.gap C.n t y ≤ Nval-(D+C.A t)) : Qval-(D+4) ≤ C.Phi (t+y) := by
   have fp := C.f_pos
   have ha : C.A t < 4 := by linarith [C.A_bounds t, C.f_lt]
   rw [gap, abs_le] at hg
@@ -57,16 +57,17 @@ private theorem fold_cut_end {D : ℝ} (hd : 4 ≤ D) (hd' : D ≤ 22)
 
 /-- A corridor for every unbroken suffix suffices, even when the
 opposite reference is followed separately for the two labels. -/
-theorem fold_cut_cost {D : ℝ} (hi : i ≤ C.n) (hd : 4 ≤ D) (hd' : D ≤ 22)
-    (ht : Label t) (ht' : |t| = 46) (hz : InStrip z)
+theorem fold_cut_cost {D P : ℝ} (p₁ : D+4 ≤ P) (p₂ : D+2*C.A t+C.r-2 ≤ P) (hi : i ≤ C.n) (hd : 4 ≤ D) (hd' : D ≤ 22)
+    (ht : Label t) (ht' : |t| = 44) (hz : InStrip z)
     (he : ∀ y, C.Suffix i z y → |y| < D ∨ Hval-D < |y|)
-    (hg : C.gap i t z ≤ Nval-(D+C.A t)) : C.FoldCost i t z (D+4+C.f) := by
+    (hg : C.gap i t z ≤ Nval-(D+C.A t)) : C.FoldCost i t z P := by
   rcases C.fold_walk hi t hz (K:=D+C.A t) (by linarith [C.A_bounds t,C.f_lt]) with
     hm | ⟨y, hy, h⟩ | ⟨h,_⟩
   · refine ⟨_, _, hm, ?_⟩
     rw [C.phi_eq_min, C.own_end ht, le_min_iff]
     constructor <;> linarith [C.A_bounds t, C.f_lt, C.f_add_r]
-  · exact C.fold_cost_plain hy (C.fold_cut_end hd hd' ht ht' hy.2 (he _ hy) h)
+  · apply C.fold_cost_plain hy
+    linarith [C.fold_cut_end hd hd' ht ht' hy.2 (he _ hy) h]
   · exact False.elim (h.not_ge hg)
 
 /-- A single bridge gives a corridor with two units of label error
@@ -89,7 +90,7 @@ their opposite offsets cancel the two endpoint errors. -/
 theorem fold_cut_both (hp : C.Phi (2+y) < 22)
     (hm : C.Phi (-2+y) < 22) : |y| < 22 ∨ Hval-22 < |y| := by
   rw [C.phi_eq_min, min_lt_iff] at hp hm
-  have h : |y| ≤ 28 ∨ 28 < |y| := le_or_gt _ _
+  have h : |y| ≤ 26 ∨ 26 < |y| := le_or_gt _ _
   rcases h with h|h
   · left
     rw [abs_le] at h
@@ -107,29 +108,29 @@ theorem fold_cut_both (hp : C.Phi (2+y) < 22)
     rw [abs_of_neg (show 2+y < 0 by linarith)] at hp
     rcases hp with hp|hp <;> linarith [C.f_lt, C.r_lt]
 
-theorem fold_zero_both (hy : InStrip y) (hp : C.Phi (46+y) < (15))
-    (hm : C.Phi (-46+y) < (15)) (ht : |t| ≤ 2) : Qval-19 ≤ C.Phi (t+y) := by
+theorem fold_zero_both (hy : InStrip y) (hp : C.Phi (44+y) < (15))
+    (hm : C.Phi (-44+y) < (15)) (ht : |t| ≤ 2) : Qval-17 ≤ C.Phi (t+y) := by
   rw [C.phi_eq_min, min_lt_iff] at hp hm
   rw [C.phi_eq_min, le_min_iff]
   have hb := hy.bounds
-  have he : 21 ≤ C.trialBudget := C.budget_ge
+  have he : 20 ≤ C.trialBudget := C.budget_ge
   rw [abs_le] at ht
   rcases le_total 0 y with h|h
-  · rw [abs_of_pos (show 0 < 46+y by linarith [C.f_lt])] at hp
+  · rw [abs_of_pos (show 0 < 44+y by linarith [C.f_lt])] at hp
     have hl : Qval-(13)-C.f < y := by rcases hp with g|g <;> linarith [C.f_lt, C.r_lt]
     have hu : y < Qval+(13)+C.r := by
       rcases hm with g|g
-      · linarith [le_abs_self (-46+y), C.r_lt]
-      · rcases lt_abs.mp (show Hval-C.f-((15)) < |-46+y| by linarith) with g|g <;>
+      · linarith [le_abs_self (-44+y), C.r_lt]
+      · rcases lt_abs.mp (show Hval-C.f-((15)) < |-44+y| by linarith) with g|g <;>
           linarith [C.f_lt]
     rw [abs_of_pos (show 0 < t+y by linarith [C.f_lt])]
     constructor <;> linarith [C.f_lt,C.r_lt,C.f_add_r]
-  · rw [abs_of_neg (show -46+y < 0 by linarith [C.f_lt])] at hm
+  · rw [abs_of_neg (show -44+y < 0 by linarith [C.f_lt])] at hm
     have hl : y < -Qval+(13)+C.f := by rcases hm with g|g <;> linarith [C.f_lt, C.r_lt]
     have hu : -Qval-(13)-C.r < y := by
       rcases hp with g|g
-      · linarith [neg_le_abs (46+y), C.r_lt]
-      · rcases lt_abs.mp (show Hval-C.f-((15)) < |46+y| by linarith) with g|g <;>
+      · linarith [neg_le_abs (44+y), C.r_lt]
+      · rcases lt_abs.mp (show Hval-C.f-((15)) < |44+y| by linarith) with g|g <;>
           linarith [C.f_lt]
     rw [abs_of_neg (show t+y < 0 by linarith [C.f_lt])]
     constructor <;> linarith [C.f_lt,C.r_lt,C.f_add_r]

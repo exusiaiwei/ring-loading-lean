@@ -17,7 +17,7 @@ Use opposite lifts near each end of a long interval. -/
 theorem mixed_forward (hp : R.markSign = 1) {s t : ℝ}
     (hs : Half s) (ht : Half t) (h : s ≤ t) :
     R.F s - R.G t < W R.row / 2 ∧ R.G s - R.F t < W R.row / 2 := by
-  by_cases small : t-s ≤ 21
+  by_cases small : t-s ≤ 20
   · have a := R.nearby (.full hs) (.full ht)
       (abs_le.mpr ⟨by linarith, by linarith⟩)
     have b := R.nearby (.full ht) (.full hs)
@@ -28,8 +28,8 @@ theorem mixed_forward (hp : R.markSign = 1) {s t : ℝ}
     constructor <;> linarith
   have a : |s-2| = s-2 := abs_of_nonneg (sub_nonneg.mpr hs.1.1)
   have b : |Qval-2-t| = Qval-2-t := abs_of_nonneg (sub_nonneg.mpr ht.1.2)
-  have c : |s-2| ≤ 23 := by rw [a]; linarith [ht.1]
-  have d : |Qval-2-t| ≤ 23 := by rw [b]; linarith [hs.1]
+  have c : |s-2| ≤ 22 := by rw [a]; linarith [ht.1]
+  have d : |Qval-2-t| ≤ 22 := by rw [b]; linarith [hs.1]
   have f₁ := R.F_bound (.full hs) (.full .left)
   have f₂ := R.F_bound (.full .right) (.full ht)
   have g₁ := R.G_bound (.full hs) (.full .left)
@@ -38,15 +38,15 @@ theorem mixed_forward (hp : R.markSign = 1) {s t : ℝ}
   rw [hp, one_mul] at hm
   simp only [a,b,abs_le,liftErr,loss,Bool.false_eq_true,ite_false,W]
     at f₁ f₂ g₁ g₂ ⊢
-  have hsep : 21 < t-s := lt_of_not_ge small
+  have hsep : 20 < t-s := lt_of_not_ge small
   have hk := R.k_le
-  have q0 : Qval = 48 := rfl
-  have h0 : Hval = 96 := rfl
+  have q0 : Qval = 46 := rfl
+  have h0 : Hval = 92 := rfl
   have t0 : Tval = 42 := rfl
   have st := hs.1
   have tu := ht.1
   have u10 : Half 10 := ⟨by norm_num [Qval],by simpa using OnMesh.int 10⟩
-  have u38 : Half 38 := ⟨by norm_num [Qval],by simpa using OnMesh.int 38⟩
+  have u38 : Half 36 := ⟨by norm_num [Qval],by simpa using OnMesh.int 36⟩
   have upper₁ : R.F s-R.F 2 ≤ 24+k R.row ∨ R.F s-R.F 2 ≤ 6+s+k R.row := by
     have u := R.pivot4 Half.left u10 (by norm_num [Qval]) (by norm_num) (by norm_num)
     have v := R.pivot4 hs u10 (by linarith) (by norm_num) (by rw [abs_le];constructor <;>linarith)
@@ -56,11 +56,11 @@ theorem mixed_forward (hp : R.markSign = 1) {s t : ℝ}
       right;norm_num [Qval] at u v ⊢;linarith [abs_le.mp u,abs_le.mp v,st.1,tu.2]
     rw [abs_of_nonpos e] at v
     left;norm_num [Qval] at u v ⊢;linarith [abs_le.mp u,abs_le.mp v,st.1,tu.2]
-  have upper₂ : R.G (Qval-2)-R.G t ≤ 24+k R.row ∨ R.G (Qval-2)-R.G t ≤ 54-t+k R.row := by
+  have upper₂ : R.G (Qval-2)-R.G t ≤ 24+k R.row ∨ R.G (Qval-2)-R.G t ≤ 52-t+k R.row := by
     have u := R.pivot4 u38 Half.right (by norm_num [Qval]) (by norm_num [Qval]) (by norm_num [Qval])
     have v := R.pivot4 u38 ht (by norm_num [Qval]) (by linarith) (by rw [abs_le];constructor <;>linarith)
-    rw [abs_of_nonpos (by norm_num [Qval] : (38:ℝ)-(Qval-2) ≤ 0)] at u
-    rcases le_total 0 (38-t) with e|e
+    rw [abs_of_nonpos (by norm_num [Qval] : (36:ℝ)-(Qval-2) ≤ 0)] at u
+    rcases le_total 0 (36-t) with e|e
     · rw [abs_of_nonneg e] at v
       right;norm_num [Qval] at u v ⊢;linarith [abs_le.mp u,abs_le.mp v,st.1,tu.2]
     rw [abs_of_nonpos e] at v
@@ -70,7 +70,15 @@ theorem mixed_forward (hp : R.markSign = 1) {s t : ℝ}
     · by_cases h₁ : 3 ≤ s-2
       · have x := R.pivot2 hs Half.left h₁ c
         rw [a] at x
-        norm_num [Qval,Hval,Tval] at *;linarith [(abs_le.mp x).2,hm,g₂.2,hsep,hk]
+        rcases le_total 42 t with w|w
+        · have e := R.end_substep_G ht Half.right (by linarith) (by linarith) (K:=82) (.inl le_rfl)
+          norm_num [Qval,Hval,Tval,abs_le] at e hm x st tu ⊢;linarith only [x.2,e.2,hm,hsep,st,tu]
+        have h42 : Half 42 := ⟨by norm_num [Qval],trivial⟩
+        have v := R.pivot6 h42 Half.right (by norm_num [Qval]) (by norm_num [Qval]) (by norm_num [Qval])
+        have u := R.pivot6 h42 ht (by linarith) (by linarith) (by rw [abs_le];constructor <;>linarith)
+        rw [abs_of_nonneg (by linarith : 0 ≤ 42-t)] at u
+        rw [abs_of_nonpos (by linarith : (42:ℝ)-(Qval-2)≤0)] at v
+        norm_num [Qval,Hval,Tval,abs_le] at u v hm x hk ⊢;linarith only [x.2,u.1,u.2,v.1,v.2,hm,hsep,hk]
       have x := R.nearby (.full hs) (.full .left) (by linarith)
       rw [a,abs_le] at x
       simp only [liftErr,loss,Bool.false_eq_true,ite_false] at x
@@ -78,12 +86,20 @@ theorem mixed_forward (hp : R.markSign = 1) {s t : ℝ}
     by_cases h₂ : 3 ≤ Qval-2-t
     · have x := R.pivot2 Half.right ht h₂ d
       rw [b] at x
-      norm_num [Qval,Hval,Tval] at *;linarith [(abs_le.mp x).2,hm,f₁.2,hsep,hk]
+      rcases le_total s 4 with w|w
+      · have e := R.end_substep_F Half.left hs (by linarith) (by linarith) (K:=82) (.inl le_rfl)
+        norm_num [Qval,Hval,Tval,abs_le] at e hm x st tu ⊢;linarith only [x.2,e.2,hm,hsep,st,tu]
+      have h4 : Half 4 := ⟨by norm_num [Qval],trivial⟩
+      have v := R.pivot6 Half.left h4 (by norm_num [Qval]) (by norm_num) (by norm_num)
+      have u := R.pivot6 hs h4 (by linarith) (by linarith) (by rw [abs_le];constructor <;>linarith)
+      rw [abs_of_nonneg (by linarith : 0 ≤ s-4)] at u
+      rw [abs_of_nonpos (by norm_num : (2:ℝ)-4≤0)] at v
+      norm_num [Qval,Hval,Tval,abs_le] at u v hm x hk ⊢;linarith only [x.2,u.1,u.2,v.1,v.2,hm,hsep,hk]
     have x := R.nearby (.full .right) (.full ht) (by linarith)
     rw [b,abs_le] at x
     simp only [liftErr,loss,Bool.false_eq_true,ite_false] at x
     rcases upper₁ with u|u <;>norm_num [Qval,Hval,Tval] at * <;>linarith
-  by_cases e : t-s ≤ 23
+  by_cases e : t-s ≤ 22
   · have x := R.pivot2 ht hs (by linarith) (by rw [abs_le];constructor <;>linarith)
     rw [abs_of_nonneg (by linarith : 0 ≤ t-s)] at x
     linarith [abs_le.mp x]
@@ -92,23 +108,21 @@ theorem mixed_forward (hp : R.markSign = 1) {s t : ℝ}
   rw [abs_sub_comm (2:ℝ) s,a] at t₁
   rw [abs_sub_comm t (Qval-2),b] at t₂
   simp only [liftErr,loss,Bool.false_eq_true,ite_false,abs_le] at t₁ t₂
-  have edgeG : R.G s-R.G 2 ≤ s-2+k R.row+12 := by
-    by_cases h' : s ≤ 22
+  have edgeG : R.G s-R.G 2 ≤ s-2+k R.row+10 := by
+    by_cases h' : s ≤ 21
     · have hp' : Half (s+3) := ⟨by constructor <;>linarith [st], trivial⟩
       have a' := R.pivot2 hp' hs (by linarith) (by rw [abs_le];constructor <;>linarith)
       have b' := R.pivot2 hp' Half.left (by linarith) (by rw [abs_le];constructor <;>linarith)
       rw [abs_of_pos (by linarith : 0 < s+3-s)] at a'
       rw [abs_of_pos (by linarith : 0 < s+3-2)] at b'
-      linarith [abs_le.mp a',abs_le.mp b']
-    have hp' : Half 25 := ⟨by norm_num [Qval], trivial⟩
-    have a' := R.pivot4 hp' hs (by linarith) (by linarith)
-      (by rw [abs_le];constructor <;>linarith)
-    have b' := R.pivot2 hp' Half.left (by norm_num) (by norm_num)
-    rw [abs_of_pos (by linarith : 0 < 25-s)] at a'
-    norm_num at b'
-    linarith [abs_le.mp a',abs_le.mp b']
-  have edgeF : R.F (Qval-2)-R.F t ≤ Qval-2-t+k R.row+12 := by
-    by_cases h' : 26 ≤ t
+      norm_num [Qval,abs_le] at a' b' ⊢;linarith only [a',b']
+    have hp' : Half (s+2) := ⟨by constructor <;>linarith [st],trivial⟩
+    have a' := R.pivot_margin hp' hs (by linarith) (by linarith) (by linarith)
+    have b' := R.pivot2 hp' Half.left (by linarith) (by rw [abs_le];constructor <;>linarith)
+    rw [abs_of_pos (by linarith : 0<s+2-2)] at b'
+    norm_num [Qval,abs_le] at a' b' ⊢;linarith only [a',b']
+  have edgeF : R.F (Qval-2)-R.F t ≤ Qval-2-t+k R.row+10 := by
+    by_cases h' : 25 ≤ t
     · have hp' : Half (t-3) := ⟨by constructor <;>linarith [tu], trivial⟩
       have a' := R.pivot2 ht hp' (by linarith) (by rw [abs_le];constructor <;>linarith)
       have b' := R.pivot2 Half.right hp' (by linarith) (by rw [abs_le];constructor <;>linarith)
@@ -117,20 +131,15 @@ theorem mixed_forward (hp : R.markSign = 1) {s t : ℝ}
       have v := abs_sub_le (R.F (Qval-2)) (R.G (t-3)) (R.F t)
       rw [abs_sub_comm (R.G _) (R.F t)] at v
       norm_num [Qval] at a' b' v ⊢
-      linarith [le_abs_self (R.F 46 -R.F t)]
-    have hp' : Half 23 := ⟨by norm_num [Qval], trivial⟩
-    have a' := R.pivot4 ht hp' (by linarith) (by linarith)
-      (by rw [abs_le];constructor <;>linarith)
-    have b' := R.pivot2 Half.right hp' (by norm_num [Qval]) (by norm_num [Qval])
-    rw [abs_of_pos (by linarith : 0 < t-23)] at a'
-    rw [abs_of_pos (by linarith : 0 < Qval-2-23)] at b'
-    have v := abs_sub_le (R.F (Qval-2)) (R.G 23) (R.F t)
-    rw [abs_sub_comm (R.G _) (R.F t)] at v
-    norm_num [Qval] at a' b' v ⊢
-    linarith [le_abs_self (R.F 46 -R.F t)]
+      linarith [le_abs_self (R.F 44 -R.F t)]
+    have hp' : Half (t-2) := ⟨by constructor <;>linarith [tu],trivial⟩
+    have a' := R.pivot_margin ht hp' (by linarith) (by linarith) (by linarith)
+    have b' := R.pivot2 Half.right hp' (by linarith) (by rw [abs_le];constructor <;>linarith)
+    rw [abs_of_pos (by linarith : 0<Qval-2-(t-2))] at b'
+    norm_num [Qval,abs_le] at a' b' ⊢;linarith only [a',b']
   cases p <;> simp only [inc,lift,Bool.false_eq_true,ite_false,ite_true] at hm <;>norm_num [Qval,Hval,Tval] at * <;>linarith
 
-theorem beyond (hp : R.markSign = 1) {i j : ℤ} (lo : i+23 ≤ j) (hi : j ≤ i+43) :
+theorem beyond (hp : R.markSign = 1) {i j : ℤ} (lo : i+22 ≤ j) (hi : j ≤ i+41) :
     R.phase i < R.phase j := by
   have d := loc_far lo hi
   have ei := lab_unroll i

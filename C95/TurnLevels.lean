@@ -9,24 +9,24 @@ noncomputable section
 namespace C95.Turn
 
 /-- Start immediately before the first strict rise above the level at zero.
-Only the first 23 edges of the ensuing period can change level. -/
+Only the first 22 edges of the ensuing period can change level. -/
 private theorem changeWindow (n : ℤ → ℤ)
-    (hn : ∀ i, n (i + 46) = n i + 1)
+    (hn : ∀ i, n (i + 44) = n i + 1)
     (hs : ∀ i, |n (i + 1) - n i| ≤ 1)
-    (hm : ∀ i j, i + 22 ≤ j → n i ≤ n j) :
-    ∃ s : ℤ, (∀ j : ℤ, s ≤ j → j ≤ s + 46 → n s ≤ n j ∧ n j ≤ n s + 1) ∧
-      ∀ j : ℤ, s + 23 ≤ j → j ≤ s + 46 → n j = n s + 1 := by
-  have hrise : ∃ i : ℕ, n 0 < n ((i : ℤ) - 21) := by
-    refine ⟨67, ?_⟩
-    rw [show ((67 : ℕ) : ℤ) - 21 = 0 + 46 by omega, hn]
+    (hm : ∀ i j, i + 21 ≤ j → n i ≤ n j) :
+    ∃ s : ℤ, (∀ j : ℤ, s ≤ j → j ≤ s + 44 → n s ≤ n j ∧ n j ≤ n s + 1) ∧
+      ∀ j : ℤ, s + 22 ≤ j → j ≤ s + 44 → n j = n s + 1 := by
+  have hrise : ∃ i : ℕ, n 0 < n ((i : ℤ) - 20) := by
+    refine ⟨64, ?_⟩
+    rw [show ((64 : ℕ) : ℤ) - 20 = 0 + 44 by omega, hn]
     omega
-  let q : ℤ := (Nat.find hrise : ℤ) - 21
+  let q : ℤ := (Nat.find hrise : ℤ) - 20
   have hq : n 0 < n q := Nat.find_spec hrise
   have before (i : ℤ) (hi : i < q) : n i ≤ n 0 := by
-    by_cases low : i < -21
+    by_cases low : i < -20
     · exact hm i 0 (by omega)
-    · have eq : ((i + 21).toNat : ℤ) - 21 = i := by omega
-      have small : (i + 21).toNat < Nat.find hrise := by unfold q at hi; omega
+    · have eq : ((i + 20).toNat : ℤ) - 20 = i := by omega
+      have small : (i + 20).toNat < Nat.find hrise := by unfold q at hi; omega
       have h := Nat.find_min hrise small
       rw [eq] at h
       omega
@@ -35,16 +35,16 @@ private theorem changeWindow (n : ℤ → ℤ)
   rw [show q - 1 + 1 = q by omega] at hstep
   have hq0 : n (q - 1) = n 0 := by omega
   have hq1 : n q = n (q - 1) + 1 := by omega
-  have htrans (i : ℤ) : n i = n (i - 46) + 1 := by
-    simpa only [sub_add_cancel] using hn (i - 46)
-  have upper (i : ℤ) (hi : i ≤ q - 1 + 46) : n i ≤ n (q - 1) + 1 := by
-    have h := before (i - 46) (by omega)
+  have htrans (i : ℤ) : n i = n (i - 44) + 1 := by
+    simpa only [sub_add_cancel] using hn (i - 44)
+  have upper (i : ℤ) (hi : i ≤ q - 1 + 44) : n i ≤ n (q - 1) + 1 := by
+    have h := before (i - 44) (by omega)
     have := htrans i
     omega
   refine ⟨q - 1, ?_, ?_⟩
   · intro j hj hj'
     refine ⟨?_, upper j hj'⟩
-    have h := hm (q - 46) j (by omega)
+    have h := hm (q - 44) j (by omega)
     have := htrans q
     omega
   · intro j hj hj'
@@ -53,12 +53,12 @@ private theorem changeWindow (n : ℤ → ℤ)
     omega
 
 theorem cleanHalf (n : ℤ → ℤ)
-    (hn : ∀ i, n (i + 46) = n i + 1)
+    (hn : ∀ i, n (i + 44) = n i + 1)
     (hs : ∀ i, |n (i + 1) - n i| ≤ 1)
-    (hm : ∀ i j, i + 22 ≤ j → n i ≤ n j) :
-    ∃ i : ℤ, ∀ j : ℤ, i ≤ j → j < i + 23 → n (j + 1) = n j := by
+    (hm : ∀ i j, i + 21 ≤ j → n i ≤ n j) :
+    ∃ i : ℤ, ∀ j : ℤ, i ≤ j → j < i + 22 → n (j + 1) = n j := by
   obtain ⟨s, _, flat⟩ := changeWindow n hn hs hm
-  refine ⟨s + 23, ?_⟩
+  refine ⟨s + 22, ?_⟩
   intro j hj hj'
   exact (flat (j + 1) (by omega) (by omega)).trans (flat j hj (by omega)).symm
 
@@ -76,8 +76,8 @@ private theorem descend (f : ℤ → ℝ) {a b : ℤ} (hab : a ≤ b)
   simpa only [h] using aux (b - a).toNat (by omega)
 
 variable (n : ℤ → ℤ) (B : ℤ → ℝ)
-    (ho : ∀ i j : ℤ, i ≤ j → j - i ≤ 14 → i / 46 = j / 46 →
-      i % 46 ≠ 45 → j % 46 ≠ 45 →
+    (ho : ∀ i j : ℤ, i ≤ j → j - i ≤ 13 → i / 44 = j / 44 →
+      i % 44 ≠ 43 → j % 44 ≠ 43 →
       ∃ c : ℝ, (c = 1 ∨ c = 2) ∧
         B (i + 1) - B i = c * ((n i : ℝ) - n (i + 1)) ∧
         B (j + 1) - B j = c * ((n j : ℝ) - n (j + 1)))
@@ -85,8 +85,8 @@ variable (n : ℤ → ℤ) (B : ℤ → ℝ)
 include ho in
 /-- On a short run of ordinary edges the pairwise hypothesis gives one
 coefficient for the entire run. An edge failing coefficient one forces two. -/
-private theorem ordinaryRun {a b : ℤ} (hab : a ≤ b) (hshort : b - a ≤ 15)
-    (hperiod : a / 46 = b / 46) (hlevel : n a ≤ n b) :
+private theorem ordinaryRun {a b : ℤ} (hab : a ≤ b) (hshort : b - a ≤ 14)
+    (hperiod : a / 44 = b / 44) (hlevel : n a ≤ n b) :
     B b - B a ≤ (n a : ℝ) - n b := by
   let good (i : ℤ) (c : ℝ) := B (i + 1) - B i = c * ((n i : ℝ) - n (i + 1))
   have uniform : ∃ c : ℝ, (c = 1 ∨ c = 2) ∧ ∀ i : ℤ, a ≤ i → i < b → good i c := by
@@ -115,47 +115,47 @@ private theorem ordinaryRun {a b : ℤ} (hab : a ≤ b) (hshort : b - a ≤ 15)
   rcases hc with rfl | rfl <;> linarith
 
 theorem terminalHalf (n : ℤ → ℤ) (B : ℤ → ℝ)
-    (hn : ∀ i, n (i + 46) = n i + 1)
+    (hn : ∀ i, n (i + 44) = n i + 1)
     (hs : ∀ i, |n (i + 1) - n i| ≤ 1)
-    (hm : ∀ i j, i + 22 ≤ j → n i ≤ n j)
-    (hB : ∀ i, B (i + 46) = B i + 1)
-    (ho : ∀ i j : ℤ, i ≤ j → j - i ≤ 14 → i / 46 = j / 46 →
-      i % 46 ≠ 45 → j % 46 ≠ 45 →
+    (hm : ∀ i j, i + 21 ≤ j → n i ≤ n j)
+    (hB : ∀ i, B (i + 44) = B i + 1)
+    (ho : ∀ i j : ℤ, i ≤ j → j - i ≤ 13 → i / 44 = j / 44 →
+      i % 44 ≠ 43 → j % 44 ≠ 43 →
       ∃ c : ℝ, (c = 1 ∨ c = 2) ∧
         B (i + 1) - B i = c * ((n i : ℝ) - n (i + 1)) ∧
         B (j + 1) - B j = c * ((n j : ℝ) - n (j + 1)))
-    (hx : ∀ i : ℤ, i % 46 = 45 → n (i + 1) = n i → B (i + 1) - B i ≤ 1) :
-    ∃ i : ℤ, ∀ j : ℤ, i ≤ j → j < i + 23 →
-      n (j + 1) = n j ∧ j % 46 ≠ 45 := by
+    (hx : ∀ i : ℤ, i % 44 = 43 → n (i + 1) = n i → B (i + 1) - B i ≤ 1) :
+    ∃ i : ℤ, ∀ j : ℤ, i ≤ j → j < i + 22 →
+      n (j + 1) = n j ∧ j % 44 ≠ 43 := by
   obtain ⟨s, range, flat⟩ := changeWindow n hn hs hm
-  have fixed (i : ℤ) (hi : s + 23 ≤ i) (hi' : i < s + 46) : n (i + 1) = n i :=
+  have fixed (i : ℤ) (hi : s + 22 ≤ i) (hi' : i < s + 44) : n (i + 1) = n i :=
     (flat (i + 1) (by omega) (by omega)).trans (flat i hi (by omega)).symm
-  by_cases cross : s / 46 = (s + 23) / 46
-  · -- Split the first 23 edges into two short runs with nondecreasing endpoint levels.
-    obtain ⟨lo, hi⟩ := range (s + 14) (by omega) (by omega)
-    have finish := flat (s + 23) (by omega) (by omega)
-    have first := ordinaryRun n B ho (a := s) (b := s + 14)
+  by_cases cross : s / 44 = (s + 22) / 44
+  · -- Split the first 22 edges into two short runs with nondecreasing endpoint levels.
+    obtain ⟨lo, hi⟩ := range (s + 13) (by omega) (by omega)
+    have finish := flat (s + 22) (by omega) (by omega)
+    have first := ordinaryRun n B ho (a := s) (b := s + 13)
       (by omega) (by omega) (by omega) lo
-    have second := ordinaryRun n B ho (a := s + 14) (b := s + 23)
+    have second := ordinaryRun n B ho (a := s + 13) (b := s + 22)
       (by omega) (by omega) (by omega) (by omega)
     rw [finish, Int.cast_add, Int.cast_one] at second
     -- On the rest of the period subtract the number of crossed terminal edges.
-    have tail := descend (fun i => B i - ((i / 46 : ℤ) : ℝ))
-        (a := s + 23) (b := s + 46) (by omega) (by
+    have tail := descend (fun i => B i - ((i / 44 : ℤ) : ℝ))
+        (a := s + 22) (b := s + 44) (by omega) (by
       intro i hi hi'
       have same := fixed i hi hi'
-      by_cases cut : i % 46 = 45
-      · rw [show (i + 1) / 46 = i / 46 + 1 by omega, Int.cast_add, Int.cast_one]
+      by_cases cut : i % 44 = 43
+      · rw [show (i + 1) / 44 = i / 44 + 1 by omega, Int.cast_add, Int.cast_one]
         linarith [hx i cut same]
       · obtain ⟨c, _, e, _⟩ := ho i i le_rfl (by omega) rfl cut cut
         rw [same, sub_self, mul_zero] at e
-        rw [show (i + 1) / 46 = i / 46 by omega]
+        rw [show (i + 1) / 44 = i / 44 by omega]
         linarith)
-    rw [hB, show (s + 46) / 46 = s / 46 + 1 by omega,
+    rw [hB, show (s + 44) / 44 = s / 44 + 1 by omega,
         Int.cast_add, Int.cast_one, ← cross] at tail
     exfalso
     linarith
-  · refine ⟨s + 23, ?_⟩
+  · refine ⟨s + 22, ?_⟩
     intro j hj hj'
     exact ⟨fixed j hj (by omega), by omega⟩
 

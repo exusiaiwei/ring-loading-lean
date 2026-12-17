@@ -1,2 +1,2 @@
 replaying Solution with --fresh
-exit status 0
+lake env leanchecker --fresh -v Solution exited 0

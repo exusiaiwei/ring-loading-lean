@@ -22,11 +22,11 @@ theorem phase_mod (i : ℤ) :
   R.VPeriod_mod _ _
 
 theorem phase_next_turn (i : ℤ) :
-    R.phase (i+46) = R.phase i + R.markSign * W R.row := by
+    R.phase (i+44) = R.phase i + R.markSign * W R.row := by
   simp only [phase, lab_period, period_succ, VPeriod_succ]
 
 theorem phase_anti (i : ℤ) :
-    |R.phase (i+23) - R.phase i - R.markSign * W R.row / 2| ≤ k R.row / 2 + 8 := by
+    |R.phase (i+22) - R.phase i - R.markSign * W R.row / 2| ≤ k R.row / 2 + 8 := by
   rcases lab_split i with ⟨s, hs, hi, hj, hp⟩ | ⟨s, hs, hi, hj, hp⟩
   · have b := R.paired (.full hs)
     norm_num [liftErr, loss] at b
@@ -42,24 +42,24 @@ theorem phase_anti (i : ℤ) :
     ring
 
 theorem phase_decline (h : R.markSign = -1) (i : ℤ) :
-    Qval - 8 ≤ R.phase i - R.phase (i+23) ∧
-    R.phase i - R.phase (i+23) ≤ Qval + k R.row + 8 := by
+    Qval - 8 ≤ R.phase i - R.phase (i+22) ∧
+    R.phase i - R.phase (i+22) ≤ Qval + k R.row + 8 := by
   have b := R.phase_anti i
   rw [h, neg_one_mul, abs_le] at b
   unfold W at b
   constructor <;> linarith
 
 theorem phase_advance (h : R.markSign = 1) (i : ℤ) :
-    Qval - 8 ≤ R.phase (i+23) - R.phase i ∧
-    R.phase (i+23) - R.phase i ≤ Qval + k R.row + 8 := by
+    Qval - 8 ≤ R.phase (i+22) - R.phase i ∧
+    R.phase (i+22) - R.phase i ≤ Qval + k R.row + 8 := by
   have b := R.phase_anti i
   rw [h, one_mul, abs_le] at b
   unfold W at b
   constructor <;> linarith
 
 theorem x_anti (i : ℤ) :
-    Qval - 8 < |R.x (lab (i+23)) - R.x (lab i)| ∧
-    |R.x (lab (i+23)) - R.x (lab i)| < Qval + k R.row + 8 := by
+    Qval - 8 < |R.x (lab (i+22)) - R.x (lab i)| ∧
+    |R.x (lab (i+22)) - R.x (lab i)| < Qval + k R.row + 8 := by
   rcases lab_split i with ⟨s, hs, hi, hj, _⟩ | ⟨s, hs, hi, hj, _⟩
   · rw [hi, hj, abs_sub_comm]
     have a := R.antipodal (.full hs)
@@ -74,11 +74,11 @@ theorem x_anti (i : ℤ) :
 
 def EdgeBounds : Prop :=
   |R.V 2 - R.V (-2)| ≤ min (k R.row + 20) 58 ∧
-    |R.V (-46) + R.markSign * W R.row - R.V 46| ≤ min (k R.row + 20) 58
+    |R.V (-44) + R.markSign * W R.row - R.V 44| ≤ min (k R.row + 20) 58
 
 theorem phase_step (h : R.EdgeBounds) (i : ℤ) :
     |R.phase (i+1) - R.phase i| ≤ k R.row + 20 := by
-  by_cases hc : i % 46 = 45
+  by_cases hc : i % 44 = 43
   · obtain ⟨ha, hb, _, _⟩ := lab_cut hc
     rw [phase, phase, VPeriod, VPeriod, ha, hb, period_cut hc, Int.cast_add, Int.cast_one]
     convert (le_min_iff.mp h.2).1 using 2
@@ -109,8 +109,8 @@ theorem phase_step (h : R.EdgeBounds) (i : ℤ) :
 
 /-- A two-unit ordinary edge can use an intermediate label of
 modulus at most Q-4, where the suffix budget is four. -/
-private theorem pivot6 (R : C.RowMark) {s t : ℝ} (hs : Half s) (ht : Half t)
-    (a : s ≤ Qval-4) (b : 4 ≤ t) (h : |s-t| ≤ 2) :
+theorem pivot6 (R : C.RowMark) {s t : ℝ} (hs : Half s) (ht : Half t)
+    (a : s ≤ Qval-4) (b : 4 ≤ t) (h : |s-t| ≤ 20) :
     |R.F s-R.G t| ≤ |s-t|+(k R.row/2+6) := by
   have low {v : ℝ} (hv : |v| ≤ Qval-4) : C.Budget C.U_main v 4 := by
     rw [Budget,kappa,U_main,sub_le_comm,le_min_iff,le_min_iff]
@@ -199,50 +199,30 @@ theorem stepG (R : C.RowMark) {s t : ℝ} (hs : Half s) (ht : Half t)
   rw [abs_sub_comm (R.G t) (R.F s)] at l
   linarith
 
-theorem substepF (R : C.RowMark) {s t : ℝ} (hs : Half s) (ht : Half t)
-    (a : s ≤ t) (d : t ≤ s+2) : |R.F t-R.F s| ≤ 54 := by
-  by_cases h : 5 ≤ s
-  · have u : Half (s-3) := ⟨⟨by linarith,by linarith [hs.1]⟩,trivial⟩
-    have v := R.pivot2 hs u (by linarith) (by rw [abs_le];constructor <;>linarith)
-    have w := R.pivot2 ht u (by linarith) (by rw [abs_le];constructor <;>linarith)
-    rw [abs_of_nonneg (by linarith : 0 ≤ s-(s-3))] at v
-    rw [abs_of_nonneg (by linarith : 0 ≤ t-(s-3))] at w
-    have e := abs_sub_le (R.F t) (R.G (s-3)) (R.F s)
-    rw [abs_sub_comm (R.G _) (R.F s)] at e
-    linarith [R.k_le]
-  exact R.end_substep_F hs ht a d (by linarith)
-
-theorem substepG (R : C.RowMark) {s t : ℝ} (hs : Half s) (ht : Half t)
-    (a : s ≤ t) (d : t ≤ s+2) : |R.G t-R.G s| ≤ 54 := by
-  by_cases h : t ≤ Qval-5
-  · have u : Half (t+3) := ⟨⟨by linarith [ht.1],by linarith⟩,trivial⟩
-    have v := R.pivot2 u hs (by linarith) (by rw [abs_le];constructor <;>linarith)
-    have w := R.pivot2 u ht (by linarith) (by rw [abs_le];constructor <;>linarith)
-    rw [abs_of_nonneg (by linarith : 0 ≤ (t+3)-s)] at v
-    rw [abs_of_nonneg (by linarith : 0 ≤ (t+3)-t)] at w
-    have e := abs_sub_le (R.G t) (R.F (t+3)) (R.G s)
-    rw [abs_sub_comm (R.G t) (R.F _)] at e
-    linarith [R.k_le]
-  exact R.end_substep_G hs ht a d (by linarith)
-
 theorem substepV (R : C.RowMark) {s t : ℝ} (hs : Mesh s) (ht : Mesh t)
-    (a : s ≤ t) (d : t ≤ s+2) : |R.V t-R.V s| ≤ 54 := by
+    (a : s ≤ t) (d : t ≤ s+2) {K : ℝ}
+    (m : K ≤ 82 ∨ (K ≤ 84 ∧ 6 ≤ |s| ∧ |s| ≤ 42 ∧ 6 ≤ |t| ∧ |t| ≤ 42)) :
+    |R.V t-R.V s| ≤ 134-K := by
   rcases hs.1.cases with h|h
   · have u := Half.of_pos hs (by linarith)
     have v := Half.of_pos ht (by linarith)
     rw [R.V_pos u,R.V_pos v]
-    linarith [R.substepF u v a d,R.k_le]
+    rw [abs_of_pos u.pos,abs_of_pos v.pos] at m
+    exact R.end_substep_F u v a d (m.imp_right fun h => ⟨h.1,h.2.1,h.2.2.2.2⟩)
   have u := Half.of_neg hs (by linarith)
-  have v := Half.of_neg ht (by rcases ht.1.cases with j|j <;>linarith)
+  have w : t<0 := by rcases ht.1.cases with j|j <;>linarith
+  have v := Half.of_neg ht w
   have x := R.V_neg u
   have y := R.V_neg v
   rw [add_sub_cancel_right] at x y
   rw [x,y,sub_sub_sub_cancel_right]
-  linarith [R.substepG u v (by linarith) (by linarith),R.k_le]
+  apply R.end_substep_G u v (by linarith) (by linarith)
+  rw [abs_of_neg w, abs_of_neg (by linarith : s<0)] at m
+  exact m.imp_right fun h => ⟨h.1,by linarith,by linarith⟩
 
 theorem phase_inner (i : ℤ) (short : |lab i-lab (i+1)| ≤ 2) :
     |R.phase (i+1)-R.phase i| ≤ k R.row+14 := by
-  have hc : i%46 ≠ 45 := by
+  have hc : i%44 ≠ 43 := by
     intro h
     obtain ⟨l,r,_⟩ := lab_cut h
     rw [l,r] at short
@@ -263,9 +243,10 @@ theorem phase_inner (i : ℤ) (short : |lab i-lab (i+1)| ≤ 2) :
   rw [a,b,sub_sub_sub_cancel_right]
   exact R.stepG sa sb (by linarith)
 
-theorem phase_smooth (i : ℤ) (short : |lab i-lab (i+1)| ≤ 2) :
-    |R.phase (i+1)-R.phase i| ≤ 54 := by
-  have hc : i%46 ≠ 45 := by
+theorem phase_smooth (i : ℤ) (short : |lab i-lab (i+1)| ≤ 2) {K : ℝ}
+    (m : K ≤ 82 ∨ (K ≤ 84 ∧ 6 ≤ |lab i| ∧ |lab i| ≤ 42 ∧ 6 ≤ |lab (i+1)| ∧ |lab (i+1)| ≤ 42)) :
+    |R.phase (i+1)-R.phase i| ≤ 134-K := by
+  have hc : i%44 ≠ 43 := by
     intro h
     obtain ⟨l,r,_⟩ := lab_cut h
     rw [l,r] at short
@@ -273,28 +254,17 @@ theorem phase_smooth (i : ℤ) (short : |lab i-lab (i+1)| ≤ 2) :
   have he := lab_next hc
   rw [phase, phase, VPeriod, VPeriod, period_next hc, add_sub_add_right_eq_sub]
   rw [abs_le] at short
-  rcases (lab_mesh i).1.cases with hi|hi
-  · have sa := Half.of_pos (lab_mesh i) (by linarith)
-    have sb := Half.of_pos (lab_mesh (i+1)) (by linarith)
-    rw [R.V_pos sa,R.V_pos sb]
-    exact R.substepF sa sb (by linarith) (by linarith)
-  have sa := Half.of_neg (lab_mesh i) (by linarith)
-  have sb := Half.of_neg (lab_mesh (i+1)) (by rcases (lab_mesh (i+1)).1.cases with h|h <;>linarith)
-  have a := R.V_neg sa
-  have b := R.V_neg sb
-  rw [add_sub_cancel_right] at a b
-  rw [a,b,sub_sub_sub_cancel_right]
-  exact R.substepG sa sb (by linarith) (by linarith)
+  exact R.substepV (lab_mesh i) (lab_mesh (i+1)) (by linarith) (by linarith) m
 
 theorem phase_bound (h : R.EdgeBounds) (i : ℤ) :
     |R.phase (i+1)-R.phase i| ≤ 58 := by
-  by_cases hc : i % 46 = 45
+  by_cases hc : i % 44 = 43
   · obtain ⟨ha, hb, _, _⟩ := lab_cut hc
     rw [phase, phase, VPeriod, VPeriod, ha, hb, period_cut hc, Int.cast_add, Int.cast_one]
     convert (le_min_iff.mp h.2).2 using 2
     ring
   by_cases small : |lab i-lab (i+1)| ≤ 2
-  · linarith [R.phase_smooth i small]
+  · linarith [R.phase_smooth i small (K:=82) (.inl le_rfl)]
   have e := lab_space hc
   rw [abs_le] at small
   have pair : lab i = -2 ∧ lab (i+1) = 2 := by
@@ -305,12 +275,12 @@ theorem phase_bound (h : R.EdgeBounds) (i : ℤ) :
   exact (le_min_iff.mp h.1).2
 
 def Rise : Prop := ∀ {s t : ℝ}, Half s → Half t → Qval - 4 ≤ t - s →
-    (R.F s < R.F t ∨ (R.F t-R.F s = R.x t-R.x s ∧ -6 ≤ R.F t-R.F s)) ∧
-    (R.G s < R.G t ∨ (R.G t-R.G s = R.x (t-Qval)-R.x (s-Qval) ∧ -6 ≤ R.G t-R.G s))
+    (R.F s < R.F t ∨ (R.F t-R.F s = R.x t-R.x s ∧ -8 ≤ R.F t-R.F s)) ∧
+    (R.G s < R.G t ∨ (R.G t-R.G s = R.x (t-Qval)-R.x (s-Qval) ∧ -8 ≤ R.G t-R.G s))
 
 theorem phase_rising (hp : R.markSign = 1) (hr : R.Rise)
-    {i j : ℤ} (lo : i+22 ≤ j) (hi : j ≤ i+23) :
-    R.phase i < R.phase j ∨ (R.phase j-R.phase i=R.x (lab j)-R.x (lab i) ∧ -6 ≤ R.phase j-R.phase i) := by
+    {i j : ℤ} (lo : i+21 ≤ j) (hi : j ≤ i+22) :
+    R.phase i < R.phase j ∨ (R.phase j-R.phase i=R.x (lab j)-R.x (lab i) ∧ -8 ≤ R.phase j-R.phase i) := by
   have d := loc_near lo hi
   have ei := lab_unroll i
   have ej := lab_unroll j

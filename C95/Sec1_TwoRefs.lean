@@ -60,10 +60,10 @@ abbrev corridor := 17-C.f
 
 theorem budget_le : C.trialBudget ≤ 21 := by unfold trialBudget;linarith [C.f_lt]
 theorem threshold_le : C.threshold ≤ Tval := by unfold threshold; linarith [C.f_lt]
-theorem threshold_ge : 42 ≤ C.threshold := by unfold threshold; linarith [C.f_pos]
+theorem threshold_ge : 40 ≤ C.threshold := by unfold threshold; linarith [C.f_pos]
 theorem gap_le : C.testGap ≤ hStar := by unfold testGap; linarith [C.f_pos]
-theorem gap_ge : 27 ≤ C.testGap := by unfold testGap; linarith [C.f_lt]
-theorem budget_ge : 21 ≤ C.trialBudget := by unfold trialBudget; linarith [C.f_pos]
+theorem gap_ge : 25 ≤ C.testGap := by unfold testGap; linarith [C.f_lt]
+theorem budget_ge : 20 ≤ C.trialBudget := by unfold trialBudget; linarith [C.f_pos]
 
 theorem body_nonempty : 1 ≤ C.n := by
   by_contra! h

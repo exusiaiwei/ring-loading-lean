@@ -1,5 +1,5 @@
 'RingLoading.discrepancy_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'RingLoading.round_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
-'C95.ring_loading_239_192' depends on axioms: [propext, Classical.choice, Quot.sound]
-'C95.ring_loads_239_192' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C95.ring_loading_229_184' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C95.ring_loads_229_184' depends on axioms: [propext, Classical.choice, Quot.sound]
 'RingLoading.catalogue_interval' depends on axioms: [propext, Classical.choice, Quot.sound]

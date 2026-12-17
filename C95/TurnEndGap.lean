@@ -173,7 +173,7 @@ theorem exact_near_gap (hf : B.exitMark = .final) (ht : Mesh t) (hs : Mesh s)
     rw [abs_sub_comm]
     linarith [B.exact_excess_gap hf hs ht (by rwa [mul_comm]) hd' j hj]
 
-private theorem anti_opposite (i : ℤ) : lab i * lab (i+23) < 0 := by
+private theorem anti_opposite (i : ℤ) : lab i * lab (i+22) < 0 := by
   have a := (lab_mesh i).1.2
   rcases lab_pair i with ⟨p,q⟩ | ⟨p,q⟩
   · exact mul_neg_of_pos_of_neg p (by linarith [le_abs_self (lab i)])
@@ -181,10 +181,10 @@ private theorem anti_opposite (i : ℤ) : lab i * lab (i+23) < 0 := by
 
 theorem end_anti_gap (hf : B.exitMark = .final) (i : ℤ)
     (j : ℕ) (hj : j ≤ B.blockRows.length) :
-    42 < |B.trackPath (lab i) j - B.trackPath (lab (i+23)) j| := by
-  have d : |(|lab i - lab (i+23)| - Qval)| ≤ 0 := by
+    40 < |B.trackPath (lab i) j - B.trackPath (lab (i+22)) j| := by
+  have d : |(|lab i - lab (i+22)| - Qval)| ≤ 0 := by
     rw [abs_sub_comm (lab i), lab_anti, sub_self, abs_zero]
-  linarith [B.exact_near_gap hf (lab_mesh i) (lab_mesh (i+23)) (anti_opposite i) d j hj]
+  linarith [B.exact_near_gap hf (lab_mesh i) (lab_mesh (i+22)) (anti_opposite i) d j hj]
 
 /-- Two tests at a terminal exit, before the period correction. -/
 def endJ (i : ℤ) : ℝ :=
@@ -221,29 +221,29 @@ theorem end_codes (hf : B.exitMark = .final) (i : ℤ) :
 /-- When the first endpoint is outer, the fixed partner's terminal test
 works on the entire edge, including an edge through zero. -/
 theorem end_outer_partner (hf : B.exitMark = .final) {i : ℤ}
-    (hcut : i % 46 ≠ 45) (ho : -2 < B.endExcess (lab i))
+    (hcut : i % 44 ≠ 43) (ho : -2 < B.endExcess (lab i))
     (j : ℕ) (hj : j ≤ B.blockRows.length) :
-    hStar < |B.trackPath (lab (i+1)) j - B.trackPath (lab (i+23)) j| := by
+    hStar < |B.trackPath (lab (i+1)) j - B.trackPath (lab (i+22)) j| := by
   have ht := lab_mesh i
-  have hs := lab_mesh (i+23)
-  have hop : lab (i+23) * lab i < 0 := by rw [mul_comm]; exact anti_opposite i
-  have hd : |(|lab (i+23) - lab i| - Qval)| ≤ 4 := by
+  have hs := lab_mesh (i+22)
+  have hop : lab (i+22) * lab i < 0 := by rw [mul_comm]; exact anti_opposite i
+  have hd : |(|lab (i+22) - lab i| - Qval)| ≤ 4 := by
     rw [lab_anti, sub_self, abs_zero]
     norm_num
-  have hr : rho (lab (i+23) - lab i) = Qval := by
+  have hr : rho (lab (i+22) - lab i) = Qval := by
     rw [rho_eq_min (hs.1.dist ht.1), lab_anti]
     norm_num [Hval, Qval]
-  have b : Qval - 16 ≤ C.Phi (lab i + B.Z (i+23)) := by
+  have b : Qval - 16 ≤ C.Phi (lab i + B.Z (i+22)) := by
     rcases B.end_branch hf hs with u | u
-    · change |lab (i+23) + B.Z (i+23)| < 2 at u
+    · change |lab (i+22) + B.Z (i+22)| < 2 at u
       linarith only [hr, C.central_test (hs.1.dist ht.1) u.le]
-    · have h : |B.endExcess (lab (i+23))| ≤ 14 :=
+    · have h : |B.endExcess (lab (i+22))| ≤ 14 :=
         abs_le.mpr ⟨by linarith, (B.end_excess_lt hf hs ht hop hd ho).le⟩
       unfold endExcess at h
       have c := C.outer_test hs.1 (hs.1.dist ht.1) (opposite_direction hop.le) h
       unfold Z
       linarith only [hr, c]
-  have d := C.phi_lipschitz (lab (i+1) + B.Z (i+23)) (lab i + B.Z (i+23))
+  have d := C.phi_lipschitz (lab (i+1) + B.Z (i+22)) (lab i + B.Z (i+22))
   rw [add_sub_add_right_eq_sub] at d
   have step : |lab (i+1) - lab i| ≤ 4 := by rw [abs_le]; constructor <;> linarith [lab_next hcut]
   have f := B.suffix_gap (lab_mesh (i+1)) hs (B.end_suffix hf hs) j hj
@@ -251,15 +251,15 @@ theorem end_outer_partner (hf : B.exitMark = .final) {i : ℤ}
   linarith only [b, abs_le.mp d, f, step]
 
 theorem end_central_partner (hf : B.exitMark = .final) {i : ℤ}
-    (hcut : i % 46 ≠ 45) (hc : |lab (i+1) + B.Z (i+1)| < 2)
+    (hcut : i % 44 ≠ 43) (hc : |lab (i+1) + B.Z (i+1)| < 2)
     (j : ℕ) (hj : j ≤ B.blockRows.length) :
-    hStar < |B.trackPath (lab (i+1)) j - B.trackPath (lab (i+23)) j| := by
-  have hd : |(|lab (i+1) - lab (i+23)| - Qval)| ≤ 4 := by
-    rw [← lab_anti i, abs_sub_comm (lab (i+23))]
+    hStar < |B.trackPath (lab (i+1)) j - B.trackPath (lab (i+22)) j| := by
+  have hd : |(|lab (i+1) - lab (i+22)| - Qval)| ≤ 4 := by
+    rw [← lab_anti i, abs_sub_comm (lab (i+22))]
     apply (abs_abs_sub_abs_le _ _).trans
     rw [sub_sub_sub_cancel_right, abs_le]
     constructor <;> linarith [lab_next hcut]
-  linarith only [B.end_central_gap hf (lab_mesh (i+1)) (lab_mesh (i+23)) hd hc j hj]
+  linarith only [B.end_central_gap hf (lab_mesh (i+1)) (lab_mesh (i+22)) hd hc j hj]
 
 private theorem twice_count_not_unit (i : ℤ) :
     2 * (B.Kt (i+1) - B.Kt i) ≠ 1 ∧ 2 * (B.Kt (i+1) - B.Kt i) ≠ -1 := by
@@ -283,22 +283,22 @@ private theorem close_same_order {x y z : ℝ} (a : hStar < |x - z|)
 
 /-- An ordinary edge with a change of sheet has nonzero terminal contribution. -/
 theorem end_jump_nonzero (hf : B.exitMark = .final) (hmarks : @GoodMarks C)
-    {i : ℤ} (hcut : i % 46 ≠ 45) (hjump : B.sheet (i+1) ≠ B.sheet i) :
+    {i : ℤ} (hcut : i % 44 ≠ 43) (hjump : B.sheet (i+1) ≠ B.sheet i) :
     B.endJ (i+1) - B.endJ i ≠ 2 * (B.Kt (i+1) - B.Kt i) := by
   intro he
-  have a (j : ℕ) (hj : j ≤ B.blockRows.length) : hStar < |B.trackPath (lab i) j - B.trackPath (lab (i+23)) j| := by linarith only [B.end_anti_gap hf i j hj]
-  have a' : hStar < |B.Z i - B.Z (i+23)| := a _ le_rfl
+  have a (j : ℕ) (hj : j ≤ B.blockRows.length) : hStar < |B.trackPath (lab i) j - B.trackPath (lab (i+22)) j| := by linarith only [B.end_anti_gap hf i j hj]
+  have a' : hStar < |B.Z i - B.Z (i+22)| := a _ le_rfl
   have d := lab_next hcut
   have nz : (B.sheet i : ℝ) ≠ (B.sheet (i+1) : ℝ) := by exact_mod_cast hjump.symm
   let G := ∀ j ≤ B.blockRows.length,
-    hStar < |B.trackPath (lab (i+1)) j - B.trackPath (lab (i+23)) j|
+    hStar < |B.trackPath (lab (i+1)) j - B.trackPath (lab (i+22)) j|
   have fail (g : G) (h : B.Kt (i+1) - B.Kt i =
-      above (B.Z (i+1)) (B.Z (i+23)) - above (B.Z i) (B.Z (i+23))) : False := by
+      above (B.Z (i+1)) (B.Z (i+22)) - above (B.Z i) (B.Z (i+22))) : False := by
     apply nz
     linarith only [h, B.count_jump hmarks hjump a g]
   have close (g : G) (h : B.endJ (i+1) = B.endJ i)
       (hh : |B.Z i - B.Z (i+1)| < 2 * hStar) : False := by
-    have b : hStar < |B.Z (i+1) - B.Z (i+23)| := g _ le_rfl
+    have b : hStar < |B.Z (i+1) - B.Z (i+22)| := g _ le_rfl
     apply fail g
     rw [close_same_order a' b hh]
     linarith only [he, h]
@@ -321,11 +321,11 @@ theorem end_jump_nonzero (hf : B.exitMark = .final) (hmarks : @GoodMarks C)
       rw [abs_lt]
       constructor <;> linarith only [lt, rt, f, f', u, v,
         neg_le_abs (lab i), neg_le_abs (lab (i+1))]
-    · have b : hStar < |B.Z (i+1) - B.Z (i+23)| := g _ le_rfl
-      have w := (B.Z_in (i+23)).bounds
-      have lo : ¬ B.Z i > B.Z (i+23) := by
+    · have b : hStar < |B.Z (i+1) - B.Z (i+22)| := g _ le_rfl
+      have w := (B.Z_in (i+22)).bounds
+      have lo : ¬ B.Z i > B.Z (i+22) := by
         rcases lt_abs.mp a' with z|z <;> linarith only [z, w, d, f, p']
-      have hi : B.Z (i+1) > B.Z (i+23) := by
+      have hi : B.Z (i+1) > B.Z (i+22) := by
         rcases lt_abs.mp b with z|z <;> linarith only [z, w, d, f', p]
       apply fail g
       simp only [above, Cuts.ind, ite_eq_left hi, ite_eq_right lo]

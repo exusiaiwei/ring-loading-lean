@@ -38,9 +38,9 @@ private theorem winds {x w z : ℝ} (m : ModW w x z) (l : z-2*w < x)
   · left;linarith
   right;linarith
 
-private theorem guard_arc {w p q z m : ℝ} {up : ℝ → Prop} (hw : 134 < w)
-    (ord : Ordered up) (h : Charge w up p q 44) (j : Charge w up q p m)
-    (e : ModW w (p-q) z) (d : |p-q| < 156) (lo : 40 ≤ z) (hi : z < 44) :
+private theorem guard_arc {w p q z m : ℝ} {up : ℝ → Prop} (hw : 128 < w)
+    (ord : Ordered up) (h : Charge w up p q 42) (j : Charge w up q p m)
+    (e : ModW w (p-q) z) (d : |p-q| < 150) (lo : 38 ≤ z) (hi : z < 42) :
     p-q=z-w ∧ ¬up p ∧ m < z := by
   rw [abs_lt] at d
   have v : p-q=z-w := by
@@ -63,16 +63,16 @@ private structure Scene (w s a t b : ℝ) (up : ℝ → Prop) (j k : ℝ) : Prop
   tm : InStrip t
   bm : InStrip b
   save : j+k ≤ 12
-  sa : |a-s| < 156
-  sb : |s-b| < 156
-  ta : |t-a| < 156
-  tb : |t-b| < 156
-  aS : Charge w up a s (44-j)
-  bT : Charge w up b t (44-k)
-  aT : Charge w up a t (48-j)
-  bS : Charge w up b s (48-k)
-  sB : Charge w up s b 44
-  tA : Charge w up t a 44
+  sa : |a-s| < 150
+  sb : |s-b| < 150
+  ta : |t-a| < 150
+  tb : |t-b| < 150
+  aS : Charge w up a s (42-j)
+  bT : Charge w up b t (42-k)
+  aT : Charge w up a t (46-j)
+  bS : Charge w up b s (46-k)
+  sB : Charge w up s b 42
+  tA : Charge w up t a 42
 
 private theorem Scene.reverse {w s a t b j k : ℝ} {up : ℝ → Prop}
     (h : Scene w s a t b up j k) : Scene w (-t) (-b) (-s) (-a) (Reversed up) k j := by
@@ -86,28 +86,28 @@ private theorem Scene.reverse {w s a t b j k : ℝ} {up : ℝ → Prop}
   rw [neg_sub_neg];exact h.sa
 
 private theorem Scene.jump {w s a t b j k X Y Z U : ℝ} {up : ℝ → Prop}
-    (h : Scene w s a t b up j k) (hw : 134 < w)
-    (hX : 36 ≤ X) (hY : -6 ≤ Y) (hZ : 40 ≤ Z) (hU : 40 ≤ U)
-    (g : X+Z = Y+U) (e : X+Z < 80) (cap : X+Z+192 < 2*w)
+    (h : Scene w s a t b up j k) (hw : 128 < w)
+    (hX : 34 ≤ X) (hY : -8 ≤ Y) (hZ : 38 ≤ Z) (hU : 38 ≤ U)
+    (g : X+Z = Y+U) (e : X+Z < 76) (cap : X+Z+184 < 2*w)
     (f : ModW w (a-s) X) (l : ModW w (t-b) Y)
     (arcs : (ModW w (t-a) Z ∧ ModW w (b-s) U) ∨
             (ModW w (s-b) Z ∧ ModW w (a-t) U)) : False := by
   have fa := winds f (by linarith [abs_lt.mp h.sa])
     (by linarith [abs_lt.mp h.sa]) (by linarith)
-  have pay (fd : a-s=X) : 44-j < X := by
+  have pay (fd : a-s=X) : 42-j < X := by
     rcases lt_abs.mp h.aS.gap with u|u <;>linarith
   rcases arcs with ⟨az,au⟩|⟨az,_⟩
   · obtain ⟨za,down,price⟩ := guard_arc hw h.ord h.tA h.aT az h.ta hZ (by linarith)
     have px := pay (fa.resolve_right (by intro r;linarith [h.sm.bounds,h.tm.bounds]))
     have lk : k < 6 := by linarith [h.save]
-    have py : 44-k < Y := by
+    have py : 42-k < Y := by
       have u := h.am.bounds
       have v := h.bm.bounds
       rcases winds l (by linarith [abs_lt.mp h.tb]) (by linarith) (by linarith) with a'|a'
       · rcases lt_abs.mp h.bT.gap with v|v <;>linarith
       have d : ¬up b := fun u => down (h.ord (by linarith) u)
       rcases lt_abs.mp (h.bT.minus d) with v|v <;>linarith
-    have hbs : 48-k < U := by
+    have hbs : 46-k < U := by
       have v := winds au (by linarith [abs_lt.mp h.sb])
         (by linarith [abs_lt.mp h.sb]) (by linarith)
       rcases v with v|v
@@ -123,9 +123,9 @@ private theorem Scene.jump {w s a t b j k X Y Z U : ℝ} {up : ℝ → Prop}
   linarith [h.save]
 
 private theorem Scene.bound {w s a t b j k X Y Z U J : ℝ} {up : ℝ → Prop}
-    (h : Scene w s a t b up j k) (hw : 134 < w) (cap : w ≤ 138)
-    (strong : 36 ≤ X ∨ 36 ≤ Y) (hX : -6 ≤ X) (hY : -6 ≤ Y)
-    (hZ : 40 ≤ Z) (hU : 40 ≤ U)
+    (h : Scene w s a t b up j k) (hw : 128 < w) (cap : w ≤ 134)
+    (strong : 34 ≤ X ∨ 34 ≤ Y) (hX : -8 ≤ X) (hY : -8 ≤ Y)
+    (hZ : 38 ≤ Z) (hU : 38 ≤ U)
     (g : X+Z = w-J) (e : Y+U = w-J)
     (f : ModW w (a-s) X) (l : ModW w (t-b) Y)
     (arcs : (ModW w (t-a) Z ∧ ModW w (b-s) U) ∨
@@ -171,7 +171,7 @@ private theorem fixed_charge {t s m : ℝ} (hd : W R.row = R.row.size)
 private def deficit (C : TwoRefContext) (t : ℝ) := 6 - C.f + C.A t
 
 private theorem age_large {s t : ℝ} (C : TwoRefContext)
-    (ht : Mesh t) (h : |t| = 46) (hs : |s| = 2) :
+    (ht : Mesh t) (h : |t| = 44) (hs : |s| = 2) :
     |t-s| - deficit C t ≤ C.Phi (s+C.height C.n t) := by
   let y := C.height C.n t
   have ty := C.track le_rfl ht
@@ -188,12 +188,12 @@ private theorem age_large {s t : ℝ} (C : TwoRefContext)
     rw [rho_eq_abs (by linarith [abs_sub t s])] at c
     linarith
   have v := C.outer_accuracy ht.1 whole.2 ty.control a
-  have K : 40+2*C.f ≤ C.kappa C.U_main t := by
+  have K : 38+2*C.f ≤ C.kappa C.U_main t := by
     rw [kappa,U_main,le_min_iff,le_min_iff]
     refine ⟨?_,?_,?_⟩ <;>linarith
   rw [C.phi_eq_min,le_min_iff]
   have z := abs_le.mp hs.le
-  rcases (abs_eq (by norm_num : (0:ℝ) ≤ 46)).mp h with d|d
+  rcases (abs_eq (by norm_num : (0:ℝ) ≤ 44)).mp h with d|d
   · simp only [sgn, ite_eq_left (show 0<t by linarith), one_mul] at v
     rw [abs_of_pos (by linarith : 0<t-s), abs_of_pos (by linarith : 0<s+y)]
     constructor <;>linarith
@@ -203,7 +203,7 @@ private theorem age_large {s t : ℝ} (C : TwoRefContext)
 
 private theorem age_small (C : TwoRefContext) {t s : ℝ} (ht : Mesh t) (hs : Mesh s)
     (h : |t| = 2) (ho : t*s ≤ 0) (d : |t-s| = Qval) :
-    44 ≤ C.Phi (s+C.height C.n t) := by
+    42 ≤ C.Phi (s+C.height C.n t) := by
   have ty := C.track le_rfl ht
   have whole : Strip C.body (C.w+t) (C.height C.n t) := by simpa [Prefix,n] using ty.path
   have h' := C.inner_budget (by linarith : |t| ≤ Qval-10)
@@ -214,26 +214,26 @@ private theorem age_small (C : TwoRefContext) {t s : ℝ} (ht : Mesh t) (hs : Me
   linarith [C.outer_test ht.1 ds (opposite_direction ho) g]
 
 private theorem scene (hd : W R.row = R.row.size) {e : ℝ} (he : e=1 ∨ e= -1) :
-    Scene (W R.row) (R.input (e*2)) (R.input (e*46)) (R.input (-e*2)) (R.input (-e*46))
-      R.upAt (deficit C (e*46)) (deficit C (-e*46)) := by
-  have ma : Mesh (e*46) := ⟨by rcases he with h|h <;>norm_num [Label,h,Qval],trivial⟩
-  have mb : Mesh (-e*46) := ⟨by rcases he with h|h <;>norm_num [Label,h,Qval],trivial⟩
+    Scene (W R.row) (R.input (e*2)) (R.input (e*44)) (R.input (-e*2)) (R.input (-e*44))
+      R.upAt (deficit C (e*44)) (deficit C (-e*44)) := by
+  have ma : Mesh (e*44) := ⟨by rcases he with h|h <;>norm_num [Label,h,Qval],trivial⟩
+  have mb : Mesh (-e*44) := ⟨by rcases he with h|h <;>norm_num [Label,h,Qval],trivial⟩
   have ms : Mesh (e*2) := ⟨by rcases he with h|h <;>norm_num [Label,h,Qval],trivial⟩
   have mt : Mesh (-e*2) := ⟨by rcases he with h|h <;>norm_num [Label,h,Qval],trivial⟩
-  have joint {x y : ℝ} (hx : Mesh x) (hy : Mesh y) (d : 44 ≤ |x-y| ∧ |x-y| ≤ Qval) :
-      |R.input x-R.input y| < 156 := by
+  have joint {x y : ℝ} (hx : Mesh x) (hy : Mesh y) (d : 42 ≤ |x-y| ∧ |x-y| ≤ Qval) :
+      |R.input x-R.input y| < 150 := by
     have u := (C.fixed_main R.hi.le hx hy).2
     rw [rho_eq_abs d.2] at u
     change |R.input x-R.input y| < _ at u
     linarith
   have tax {x y m : ℝ} (hx : Mesh x) (hy : Mesh y)
-      (a : |x|=46 ∧ |y|=2 ∧ |x-y|=m) :
+      (a : |x|=44 ∧ |y|=2 ∧ |x-y|=m) :
       Charge (W R.row) R.upAt (R.input x) (R.input y) (m-deficit C x) := by
     rw [←a.2.2]
     exact R.fixed_charge hd hx hy (age_large C hx a.1 a.2.1)
   have anti {x y : ℝ} (hx : Mesh x) (hy : Mesh y)
       (a : |x|=2 ∧ x*y≤0 ∧ |x-y|=Qval) :
-      Charge (W R.row) R.upAt (R.input x) (R.input y) 44 :=
+      Charge (W R.row) R.upAt (R.input x) (R.input y) 42 :=
     R.fixed_charge hd hx hy (age_small C hx hy a.1 a.2.1 a.2.2)
   refine ⟨fun l h => (C.rule_spec R.hi).mono l h,
     (R.controlled ms).path.2,(R.controlled ma).path.2,(R.controlled mt).path.2,(R.controlled mb).path.2,?_,
@@ -249,23 +249,23 @@ private theorem diff_reverse {w p q x : ℝ} (m : ModW w (p-q) x) :
   exact ⟨-j,by rw [Int.cast_neg,neg_mul,←e];ring⟩
 
 theorem modular_data (hd : W R.row = R.row.size) :
-    ModW (W R.row) (R.input 46-R.input 2) (R.F 46-R.F 2) ∧
-    ModW (W R.row) (R.input (-2)-R.input (-46)) (R.G 46-R.G 2) ∧
-    ModW (W R.row) (R.input (-2)-R.input 46) (W R.row/2+(R.G 46-R.F 46)) ∧
-    ModW (W R.row) (R.input 46-R.input (-2)) (W R.row/2-(R.G 46-R.F 46)) ∧
-    ModW (W R.row) (R.input (-46)-R.input 2) (W R.row/2-(R.F 2-R.G 2)) ∧
-    ModW (W R.row) (R.input 2-R.input (-46)) (W R.row/2+(R.F 2-R.G 2)) := by
+    ModW (W R.row) (R.input 44-R.input 2) (R.F 44-R.F 2) ∧
+    ModW (W R.row) (R.input (-2)-R.input (-44)) (R.G 44-R.G 2) ∧
+    ModW (W R.row) (R.input (-2)-R.input 44) (W R.row/2+(R.G 44-R.F 44)) ∧
+    ModW (W R.row) (R.input 44-R.input (-2)) (W R.row/2-(R.G 44-R.F 44)) ∧
+    ModW (W R.row) (R.input (-44)-R.input 2) (W R.row/2-(R.F 2-R.G 2)) ∧
+    ModW (W R.row) (R.input 2-R.input (-44)) (W R.row/2+(R.F 2-R.G 2)) := by
   have input (a : ℝ) : ModW (W R.row) (R.x a) (R.input a-R.row.u) := by
     unfold x projVal
     cases projBit R.row (R.input a)
     · exact ⟨0,by rw [Row.step_down];ring⟩
     exact ⟨1,by rw [hd,Row.step_up,Row.size];ring⟩
   have ss := (R.F_mod 2).trans (input 2)
-  have aa := (R.F_mod 46).trans (input 46)
-  have tt := (R.G_mod 46).trans ((input (46-Qval)).sub (ModW.refl (W R.row/2)))
+  have aa := (R.F_mod 44).trans (input 44)
+  have tt := (R.G_mod 44).trans ((input (44-Qval)).sub (ModW.refl (W R.row/2)))
   have bb := (R.G_mod 2).trans ((input (2-Qval)).sub (ModW.refl (W R.row/2)))
-  rw [show (46:ℝ)-Qval= -2 by norm_num [Qval]] at tt
-  rw [show (2:ℝ)-Qval= -46 by norm_num [Qval]] at bb
+  rw [show (44:ℝ)-Qval= -2 by norm_num [Qval]] at tt
+  rw [show (2:ℝ)-Qval= -44 by norm_num [Qval]] at bb
   refine ⟨?_,?_,?_,?_,?_,?_⟩
   · simpa only [sub_sub_sub_cancel_right] using (aa.sub ss).symm
   · simpa only [sub_sub_sub_cancel_right] using (tt.sub bb).symm
@@ -278,16 +278,16 @@ theorem modular_data (hd : W R.row = R.row.size) :
   obtain ⟨n,en⟩ := (ss.sub bb).symm
   exact ⟨n-1,by rw [Int.cast_sub,Int.cast_one,sub_mul,←en];ring⟩
 
-theorem jump_large (strong : 36 ≤ R.markSign*(R.F (Qval-2)-R.F 2) ∨
-    36 ≤ R.markSign*(R.G (Qval-2)-R.G 2)) (big : 38 < k R.row) :
+theorem jump_large (strong : 34 ≤ R.markSign*(R.F (Qval-2)-R.F 2) ∨
+    34 ≤ R.markSign*(R.G (Qval-2)-R.G 2)) (big : 36 < k R.row) :
     R.markSign*(R.F 2-R.G (Qval-2)+R.markSign*W R.row/2) ≤ 58 ∧
     R.markSign*(R.G 2-R.F (Qval-2)+R.markSign*W R.row/2) ≤ 58 := by
-  have hw : 134 < W R.row := by unfold W;linarith
-  have cap : W R.row ≤ 138 := by unfold W;linarith [R.k_le]
+  have hw : 128 < W R.row := by unfold W;linarith
+  have cap : W R.row ≤ 134 := by unfold W;linarith [R.k_le]
   have wd : W R.row = R.row.size := by
     have r := R.tau_gt
     unfold W k at hw ⊢
-    rw [abs_of_nonneg (by rcases lt_abs.mp (show 38 < |tau R.row| by linarith) with g|g <;>linarith :
+    rw [abs_of_nonneg (by rcases lt_abs.mp (show 36 < |tau R.row| by linarith) with g|g <;>linarith :
       0 ≤ tau R.row)]
     unfold tau;ring
   obtain ⟨f,g,ta,at',bs,sb⟩ := R.modular_data wd

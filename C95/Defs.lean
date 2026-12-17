@@ -23,35 +23,35 @@ def RingLoadingGoal : Prop :=
     ∃ z : Fin m → ℝ, (∀ i, z i = v i ∨ z i = -u i) ∧
       ∀ k : Fin (m + 1),
         |(∑ i : Fin m with i.1 < k.1, z i) - (∑ i : Fin m with k.1 ≤ i.1, z i)|
-          ≤ 239 / 192
+          ≤ 229 / 184
 
-abbrev Nval : ℝ := 192
-abbrev Hval : ℝ := 96
-abbrev Qval : ℝ := 48
-abbrev hval : ℝ := 47
+abbrev Nval : ℝ := 184
+abbrev Hval : ℝ := 92
+abbrev Qval : ℝ := 46
+abbrev hval : ℝ := 45
 abbrev Tval : ℝ := 42
-def hFormal (d : ℝ) : ℝ := max 28 (min 30 (10+|d-Hval|))
+def hFormal (d : ℝ) : ℝ := max 26 (min 28 (8+|d-Hval|))
 
-theorem hFormal_min (d : ℝ) : 28 ≤ hFormal d := le_max_left _ _
+theorem hFormal_min (d : ℝ) : 26 ≤ hFormal d := le_max_left _ _
 
-theorem hFormal_max (d : ℝ) : hFormal d ≤ 30 :=
+theorem hFormal_max (d : ℝ) : hFormal d ≤ 28 :=
   max_le (by norm_num) (min_le_left _ _)
 
-theorem hFormal_step {d : ℝ} (h : |d-Hval| ≤ 20) : 10+|d-Hval| ≤ hFormal d :=
+theorem hFormal_step {d : ℝ} (h : |d-Hval| ≤ 20) : 8+|d-Hval| ≤ hFormal d :=
   le_max_of_le_right (le_min (by linarith) le_rfl)
 
-theorem hFormal_pos {d : ℝ} (l : Hval ≤ d) (h : d-Hval ≤ 18) : hFormal d ≤ 28 := by
+theorem hFormal_pos {d : ℝ} (l : Hval ≤ d) (h : d-Hval ≤ 18) : hFormal d ≤ 26 := by
   unfold hFormal
   rw [abs_of_nonneg (sub_nonneg.mpr l)]
   exact max_le (by norm_num) ((min_le_right _ _).trans (by linarith))
 
-theorem hFormal_tiny {d : ℝ} (l : Hval ≤ d) (h : d-Hval ≤ 14) : hFormal d ≤ 28 := by
+theorem hFormal_tiny {d : ℝ} (l : Hval ≤ d) (h : d-Hval ≤ 14) : hFormal d ≤ 26 := by
   unfold hFormal
   rw [abs_of_nonneg (sub_nonneg.mpr l)]
   exact max_le le_rfl ((min_le_right _ _).trans (by linarith))
 
-abbrev hStar : ℝ := 27
-abbrev qval : ℝ := 44
+abbrev hStar : ℝ := 25
+abbrev qval : ℝ := 42
 
 /-! ### Distance modulo H -/
 
@@ -62,7 +62,7 @@ theorem rho_nonneg (x : ℝ) : 0 ≤ rho x := abs_nonneg _
 private theorem rho_scale (x : ℝ) (k : ℤ) :
     |x - (k : ℝ) * Hval| = |x / Hval - k| * Hval := by
   unfold Hval
-  rw [show x - k * (96 : ℝ) = (x / 96 - k) * 96 by ring, abs_mul]
+  rw [show x - k * (92 : ℝ) = (x / 92 - k) * 92 by ring, abs_mul]
   norm_num
 
 theorem rho_le_dist (x : ℝ) (k : ℤ) : rho x ≤ |x - (k : ℝ) * Hval| := by
@@ -531,6 +531,7 @@ structure Normalized (rs : List Row) : Prop where
   nonempty : 1 ≤ rs.length
   sizes : ∀ a ∈ rs, 0 < a.size ∧ a.size ≤ Nval
   largest : ∃ a ∈ rs, a.size = Nval
+  split_pos : ∀ a ∈ rs, 0 < a.u ∧ 0 < a.v
   no_cheap_word : NoCheap rs (Nval + hval)
 
 theorem Reorder.normalized {rs ss : List Row} (h : Reorder rs ss) (hn : Normalized rs) :
@@ -551,13 +552,24 @@ theorem Reorder.normalized {rs ss : List Row} (h : Reorder rs ss) (hn : Normaliz
         · exact ⟨a.swap, .inr ⟨a, ha, rfl⟩, by simpa using e⟩
         · exact ⟨a, .inl ha, e⟩
   have hm := (perm _).mpr hn.largest
-  refine ⟨?_, ?_, hm, h.noCheap hn.no_cheap_word⟩
+  refine ⟨?_, ?_, hm, ?_, h.noCheap hn.no_cheap_word⟩
   · obtain ⟨a, ha, _⟩ := hm
     exact List.length_pos_of_mem ha
   · intro a ha
     obtain ⟨b, hb, he⟩ := (perm a.size).mp ⟨a, ha, rfl⟩
     rw [← he]
     exact hn.sizes _ hb
+  · have hpos := hn.split_pos
+    clear hm perm
+    induction h with
+    | refl => exact hpos
+    | rev _ ih => simpa using ih
+    | skew _ ih =>
+      intro a ha
+      rcases List.mem_append.mp ha with ha|ha
+      · exact ih _ (List.mem_append_right _ ha)
+      obtain ⟨b,hb,rfl⟩ := List.mem_map.mp ha
+      exact (ih b (List.mem_append_left _ hb)).symm
 
 /-! ### Scaling, including deletion and reinsertion of zero rows -/
 
@@ -593,8 +605,9 @@ private theorem run_mono {rs : List Row} {A B x y : ℝ} (hab : A ≤ B)
   obtain ⟨bs, hl, he, hh⟩ := run_iff_word.mp h
   exact run_iff_word.mpr ⟨bs, hl, he, fun k hk => le_trans (hh k hk) hab⟩
 
-private theorem normalized_or_cheap (rs : List Row) (hs : ∀ a ∈ rs, a.size ≤ 1) :
-    (∃ ss, Normalized ss) ∨ ∃ x, Run (Center (239 / 192)) rs x (-x) := by
+private theorem normalized_or_cheap_pos (rs : List Row) (hs : ∀ a ∈ rs, a.size ≤ 1)
+    (ht : ∀ a ∈ rs, 0 < a.u ∧ 0 < a.v) :
+    (∃ ss, Normalized ss) ∨ ∃ x, Run (Center (229 / 184)) rs x (-x) := by
   classical
   by_cases hp : ∃ a ∈ rs, 0 < a.size
   · obtain ⟨a, ha, hp⟩ := hp
@@ -611,7 +624,11 @@ private theorem normalized_or_cheap (rs : List Row) (hs : ∀ a ∈ rs, a.size �
       have hmem : b.scale c hc.le ∈ ss := by
         simp only [ss, List.mem_filter, List.mem_map, decide_eq_true_eq, Row.scale_size, he]
         exact ⟨⟨b, hb, rfl⟩, by norm_num [Nval]⟩
-      refine ⟨ss, List.length_pos_of_mem hmem, ?_, ⟨_, hmem, by simpa using he⟩, hn⟩
+      refine ⟨ss, List.length_pos_of_mem hmem, ?_, ⟨_, hmem, by simpa using he⟩, ?_, hn⟩
+      swap
+      · intro t h
+        obtain ⟨a, ha, rfl⟩ := List.mem_map.mp (List.mem_filter.mp h).1
+        exact ⟨mul_pos hc (ht a ha).1,mul_pos hc (ht a ha).2⟩
       intro t ht
       simp only [ss, List.mem_filter, List.mem_map, decide_eq_true_eq] at ht
       obtain ⟨⟨t, ht, rfl⟩, hpos⟩ := ht
@@ -629,6 +646,33 @@ private theorem normalized_or_cheap (rs : List Row) (hs : ∀ a ∈ rs, a.size �
     refine ⟨0, insert_zeros ?_⟩
     rw [he, neg_zero]
     exact Run.nil (by norm_num [Center])
+
+/-- A zero part can be chosen for free. Removing these rows also prevents
+the two endpoints of a projection strip from being identified at a tie. -/
+private theorem normalized_or_cheap (rs : List Row) (hs : ∀ a ∈ rs, a.size ≤ 1) :
+    (∃ ss, Normalized ss) ∨ ∃ x, Run (Center (229 / 184)) rs x (-x) := by
+  let keep := fun a : Row => decide (0 < a.u ∧ 0 < a.v)
+  have extend {ls : List Row} {x y : ℝ} (h : Run (Center (229 / 184)) (ls.filter keep) x y) :
+      Run (Center (229 / 184)) ls x y := by
+    induction ls generalizing x with
+    | nil => exact h
+    | cons a ls ih =>
+      by_cases good : 0 < a.u ∧ 0 < a.v
+      · simp only [keep,List.filter_cons,decide_eq_true good,ite_true,run_cons] at h
+        obtain ⟨hx,b,hb⟩ := h
+        exact .cons hx b (ih hb)
+      simp only [keep,List.filter_cons,decide_eq_false good,Bool.false_eq_true,ite_false] at h
+      by_cases u : 0 < a.u
+      · have v : a.v = 0 := by linarith [a.hv,le_of_not_gt (fun e => good ⟨u,e⟩)]
+        apply Run.cons h.start true
+        simpa [v] using ih h
+      have v : a.u = 0 := by linarith [a.hu]
+      apply Run.cons h.start false
+      simpa [v] using ih h
+  rcases normalized_or_cheap_pos (rs.filter keep) (fun a ha => hs a (List.mem_filter.mp ha).1)
+      (fun a ha => of_decide_eq_true (List.mem_filter.mp ha).2) with hn|⟨x,hx⟩
+  · exact .inl hn
+  exact .inr ⟨x, extend hx⟩
 
 theorem reduce_to_normalized (h : ¬ RingLoadingGoal) : ∃ rs, Normalized rs := by
   by_contra hn

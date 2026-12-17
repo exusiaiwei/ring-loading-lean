@@ -5,7 +5,7 @@ public import C95.TurnStraddle
 public import C95.TurnCompare
 
 /-! At a terminal exit, simultaneous comparisons with the two backward
-paths may be centered anywhere within 17 units of each label. -/
+paths may be centered anywhere within 15 units of each label. -/
 @[expose] public section
 noncomputable section
 
@@ -29,11 +29,11 @@ theorem last_test (hf : B.exitMark = .final) {t y : ℝ}
     have a := B.split_body
     rw [he, n, List.drop_length, List.append_nil] at a
     exact a
-  rw [show Qval-19=29 by norm_num [Qval]]
+  rw [show Qval-17=29 by norm_num [Qval]]
   exact h.trans_lt (C.splice_one e p.bridge q)
 
 theorem last_offset (hf : B.exitMark = .final) {p v : ℝ}
-    (hp : |p| ≤ Qval) (hv : |v| = Qval) {i : ℤ} (hi : |lab i - p| ≤ 17) :
+    (hp : |p| ≤ Qval) (hv : |v| = Qval) {i : ℤ} (hi : |lab i - p| ≤ 15) :
     B.TurnGap (lab i) (v - p) := by
   have hy : InStrip (v - p) := (abs_sub _ _).trans (by linarith)
   apply B.last_test hf (lab_mesh i) hy
@@ -47,7 +47,7 @@ theorem last_offset (hf : B.exitMark = .final) {p v : ℝ}
   linarith only [C.phi_lower ha hb]
 
 private theorem test_shift {p v : ℝ} {i : ℤ}
-    (hi : |lab i - p| ≤ 17) (g : B.TurnGap (lab i) (v-p)) :
+    (hi : |lab i - p| ≤ 15) (g : B.TurnGap (lab i) (v-p)) :
     above (B.Z i) (v-lab i) = above (B.Z i) (v-p) := by
   have h : C.testGap < |B.Z i - (v-p)| := B.turn_far g
   have a := abs_le.mp hi
@@ -58,13 +58,13 @@ private theorem test_shift {p v : ℝ} {i : ℤ}
 private theorem start_margin {i : ℤ} {y : ℝ} (g : B.TurnGap (lab i) y) :
     29 < |B.X i - B.runBlockBackward y 0| := by
   have h := g.2 0 (Nat.zero_le _)
-  rw [B.track_start,show Qval-19=29 by norm_num [Qval]] at h
+  rw [B.track_start,show Qval-17=29 by norm_num [Qval]] at h
   exact h
 
 theorem last_coefficient (hf : B.exitMark = .final) (hm : @GoodMarks C)
     {p v : ℝ} (hp : |p| ≤ Qval) (hv : |v| = Qval) :
     ∃ c : ℝ, (c = 0 ∨ c = 1) ∧ ∀ i : ℤ,
-      |lab i - p| ≤ 17 → |lab (i+1) - p| ≤ 17 →
+      |lab i - p| ≤ 15 → |lab (i+1) - p| ≤ 15 →
       above (B.Z (i+1)) (v-lab (i+1)) - above (B.Z i) (v-lab i) =
         B.Kt (i+1) - B.Kt i + c * ((B.sheet i : ℝ) - (B.sheet (i+1) : ℝ)) := by
   obtain ⟨c, hc, h⟩ := B.straddle_all hm (B.runBlockBackward (v-p) 0)
@@ -78,7 +78,7 @@ theorem last_coefficient (hf : B.exitMark = .final) (hm : @GoodMarks C)
 /-- Terminal count corrected by one per turn and twice the path count. -/
 def lastValue (i : ℤ) : ℝ := B.endJ i + (period i : ℝ) - 2 * B.Kt i
 
-theorem last_period (i : ℤ) : B.lastValue (i+46) = B.lastValue i + 1 := by
+theorem last_period (i : ℤ) : B.lastValue (i+44) = B.lastValue i + 1 := by
   simp only [lastValue, endJ, lab_period, B.Z_period, B.Kt_period, period_succ,
     Int.cast_add, Int.cast_one]
   ring
@@ -86,8 +86,8 @@ theorem last_period (i : ℤ) : B.lastValue (i+46) = B.lastValue i + 1 := by
 /-- Any two ordinary edges at most fourteen index positions apart admit a common
 positive multiplier, including when one or both are nonjumps. -/
 theorem last_edges (hf : B.exitMark = .final) (hm : @GoodMarks C)
-    (i j : ℤ) (hij : i ≤ j) (hd : j-i ≤ 14) (he : i/46 = j/46)
-    (hi : i%46 ≠ 45) (hj : j%46 ≠ 45) :
+    (i j : ℤ) (hij : i ≤ j) (hd : j-i ≤ 13) (he : i/44 = j/44)
+    (hi : i%44 ≠ 43) (hj : j%44 ≠ 43) :
     ∃ c : ℝ, (c = 1 ∨ c = 2) ∧
       B.lastValue (i+1) - B.lastValue i = c * ((B.sheet i : ℝ) - B.sheet (i+1)) ∧
       B.lastValue (j+1) - B.lastValue j = c * ((B.sheet j : ℝ) - B.sheet (j+1)) := by
@@ -96,20 +96,25 @@ theorem last_edges (hf : B.exitMark = .final) (hm : @GoodMarks C)
     unfold p
     rw [abs_le]
     constructor <;> linarith [abs_le.mp (lab_mesh i).1.2, abs_le.mp (lab_mesh (j+1)).1.2]
-  have r : (0:ℝ) ≤ lab j - lab i ∧ lab j - lab i ≤ 30 := by
-    have a : 0 ≤ g (j%46) - g (i%46) ∧ g (j%46)-g (i%46) ≤ 30 := by
-      have d : i%46 ≤ j%46 ∧ j%46-i%46 ≤ 14 := by omega
-      have a : 0 ≤ (j%46)/23-(i%46)/23 ∧ (j%46)/23-(i%46)/23 ≤ 1 := by omega
+  have r : (0:ℝ) ≤ lab j - lab i ∧ lab j - lab i ≤ 28 := by
+    have a : 0 ≤ g (j%44) - g (i%44) ∧ g (j%44)-g (i%44) ≤ 28 := by
+      have d : i%44 ≤ j%44 ∧ j%44-i%44 ≤ 13 := by omega
+      have a : 0 ≤ (j%44)/22-(i%44)/22 ∧ (j%44)/22-(i%44)/22 ≤ 1 := by omega
       unfold g
       constructor <;> linarith
+    unfold lab
+    exact_mod_cast a
+  have d₀ : lab (j+1) - lab i ≤ 30 := by
+    have d : 0 ≤ (j+1)%44-i%44 ∧ (j+1)%44-i%44 ≤ 14 := by omega
+    have a : g ((j+1)%44)-g (i%44) ≤ 30 := by unfold g; omega
     unfold lab
     exact_mod_cast a
   have e₁ := lab_next hi
   have e₂ := lab_next hj
   obtain ⟨u,hu,hu'⟩ := B.last_coefficient hf hm hp (v:=Qval) (by norm_num [Qval])
   obtain ⟨v,hv,hv'⟩ := B.last_coefficient hf hm hp (v:=-Qval) (by norm_num [Qval])
-  have common (m : ℤ) (hcut : m%46 ≠ 45) (a : |lab m - p| ≤ 17)
-      (b : |lab (m+1) - p| ≤ 17) :
+  have common (m : ℤ) (hcut : m%44 ≠ 43) (a : |lab m - p| ≤ 15)
+      (b : |lab (m+1) - p| ≤ 15) :
       B.lastValue (m+1) - B.lastValue m = (u+v) * ((B.sheet m : ℝ) - B.sheet (m+1)) := by
     rw [lastValue, lastValue, endJ, endJ, period_next hcut, add_mul]
     linarith only [hu' m a b, hv' m a b]
@@ -120,7 +125,7 @@ theorem last_edges (hf : B.exitMark = .final) (hm : @GoodMarks C)
     (by unfold p; rw [abs_le]; constructor <;> linarith)
     (by unfold p; rw [abs_le]; constructor <;> linarith)
   by_cases h : u+v = 0
-  · have hjump (m : ℤ) (hcut : m%46 ≠ 45)
+  · have hjump (m : ℤ) (hcut : m%44 ≠ 43)
         (hm' : B.lastValue (m+1) - B.lastValue m =
           (u+v) * ((B.sheet m : ℝ) - B.sheet (m+1))) :
         B.lastValue (m+1) - B.lastValue m = 1 * ((B.sheet m : ℝ) - B.sheet (m+1)) := by

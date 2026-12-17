@@ -1,23 +1,23 @@
-# How the proof gets to 239/192
+# How the proof gets to 229/184
 
-This guide focuses on the estimates that change at $Q=48$. The complete proof is in [C95](../C95). For the underlying winding construction, see [Jiarui Xu's working paper at $Q=50$](https://github.com/kryptonite309/ring-loading-249-200/blob/1afd7f6fb730e2bd20ca6e2954052c04d800def7/paper/paper.pdf) and [Jing Qian's earlier construction](https://github.com/Civitasmass/ring-loading-19999-16000/tree/0e56915bec39fc3b897e75741e1ed1579b70dfee). All numbers below refer to the present formalization.
+This guide focuses on the estimates that change at $Q=46$. The complete proof is in [C95](../C95). For the underlying winding construction, see [Jiarui Xu's working paper at $Q=50$](https://github.com/kryptonite309/ring-loading-249-200/blob/1afd7f6fb730e2bd20ca6e2954052c04d800def7/paper/paper.pdf) and [Jing Qian's earlier construction](https://github.com/Civitasmass/ring-loading-19999-16000/tree/0e56915bec39fc3b897e75741e1ed1579b70dfee). All numbers below refer to the present formalization.
 
 ## 1. Why a walk on a strip appears
 
 Choose a step $-u_i$ or $v_i$ at each row. Let $S_j$ be the sum through row $j$. For any starting height $x$, the walk ends at $x+S_m$. Requiring the endpoint to be $-x$ determines $x=-S_m/2$. Consequently the cost of the word is twice the largest absolute height on this centered walk.
 
-Remove zero rows and normalize the largest size $d_i=u_i+v_i$ to $N$. A counterexample at the new coefficient would have no centered walk of cost at most $N+h$. The following are the constants used throughout.
+Remove rows with a zero part and normalize the largest size $d_i=u_i+v_i$ to $N$. A counterexample at the new coefficient would have no centered walk of cost at most $N+h$. The following are the constants used throughout.
 
 | Quantity | Value |
 | --- | ---: |
-| Quarter width $Q$, half width $H$, full width $N$ | 48, 96, 192 |
-| Excess $h=Q-1$ | 47 |
-| Cost budget $N+h$ | 239 |
+| Quarter width $Q$, half width $H$, full width $N$ | 46, 92, 184 |
+| Excess $h=Q-1$ | 45 |
+| Cost budget $N+h$ | 229 |
 | Mark radius $T$ | 42 |
-| Spacing parameter $q=Q-4$ | 44 |
-| Number of edges on each odd cycle | 45 |
-| Main cyclic grid size and half-length | 46, 23 |
-| Forward margin $h_*$ | 27 |
+| Spacing parameter $q=Q-4$ | 42 |
+| Number of edges on each odd cycle | 43 |
+| Main cyclic grid size and half-length | 44, 22 |
+| Forward margin $h_*$ | 25 |
 
 The basic strip for the auxiliary walks is $[-H,H]$. Suppose an initial path and a final path in it have opposite exterior endpoints and a gap $g$ where we would like to join them. Translating each by half the gap in opposite directions gives a centered walk of cost at most $N+|g|$. Hence the counterexample assumption forces $|g|>h$. This simple gap principle is the starting point for the stronger tests below.
 
@@ -28,7 +28,7 @@ See [Defs](../C95/Defs.lean), especially `centered_iff`, `normalized_or_cheap` a
 The adjacent-cut argument selects a last row with steps $-w\pm R$ and $|R-Q|<1$. Set
 
 $$
-f=49-R,\qquad r=R-47,\qquad f+r=2.
+f=47-R,\qquad r=R-45,\qquad f+r=2.
 $$
 
 There are two strip paths on the preceding rows, called the body. They start within $f$ of $w$ and end near the two strip boundaries. Write $A_+$ for the distance of the lower endpoint to $-H$ and $A_-$ for that of the upper endpoint to $H$. This indexing agrees with the sign of the label tested against each reference. The crucial strict inequality is
@@ -37,86 +37,80 @@ $$
 A_++A_-<2f<4.
 $$
 
-Track paths starting at $w+t$ for **every real label** with $2\le |t|\le46$. On each row a common nonincreasing choice rule is used. If a higher input goes up, a lower input also goes up. This couples what two prefixes can do on that row.
+Track paths starting at $w+t$ for **every real label** with $2\le |t|\le44$. On each row a common nonincreasing choice rule is used. If a higher input goes up, a lower input also goes up. This couples what two prefixes can do on that row.
 
 For a continuation ending at $y$, comparison against a prefix labelled $s$ involves the function
 
 $$
-\Phi(s+y)=\min\{|s+y|-r,\ 96-f-|s+y|\}.
+\Phi(s+y)=\min\{|s+y|-r,\ 92-f-|s+y|\}.
 $$
 
-Indeed the two choices of the last row put the smaller absolute endpoint error at $\big||s+y|-R\big|$. The remaining translation allowance is $47$ minus that error. If a permitted splice had gap no larger than this allowance, it would give a word at the target cost. This is the reason for the strict gap inequalities in the Lean code. In paired comparisons it matters that the same tracked continuation has the same $y$ in both tests.
+Indeed the two choices of the last row put the smaller absolute endpoint error at $\big||s+y|-R\big|$. The remaining translation allowance is $45$ minus that error. If a permitted splice had gap no larger than this allowance, it would give a word at the target cost. This is the reason for the strict gap inequalities in the Lean code. In paired comparisons it matters that the same tracked continuation has the same $y$ in both tests.
 
-The main tracking cap is $44-2r$. A separate cap of 46 is used for short rows. See [Sec1_TwoRefs](../C95/Sec1_TwoRefs.lean) and [Sec2_Splices](../C95/Sec2_Splices.lean) for `total_deficit`, `phi_eq_min`, `endpoint_alternative`, `Controlled` and `build_common_history`.
+The main tracking cap is $42-2r$. A separate cap of 44 is used for short rows. See [Sec1_TwoRefs](../C95/Sec1_TwoRefs.lean) and [Sec2_Splices](../C95/Sec2_Splices.lean) for `total_deficit`, `phi_eq_min`, `endpoint_alternative`, `Controlled` and `build_common_history`.
 
-## 3. Excluding the short interval
+## 3. Testing a continuation against the past
 
-A marked row has $|d-96|\le42$. We first exclude $54\le d\le76$. Choose a sign $e$ for which $A_e\le2$. Consider the input heights $L,S,T,A,B$ of the labels $46e,2e,-46e,-2e,-34e$, respectively, and one prefix at label zero, with height $z$. The short-side separation argument permits reflection so that $L,S<0<T,A,B$.
-
-For a directed comparison $(p,q)$ of price $m$, the three inequalities used here are
-
-* $|p-q|>m$,
-* $|p+d-q|>m$ when the up move from $p$ is legal,
-* $|p-d-q|>m$ when the down move from $p$ is legal.
-
-The second or third comparison uses the opposite step on the other prefix and the continuation from the first. The proof checks the bridge and recovery conditions explicitly. The short-row tests give the following prices.
-
-| Pair | $L,A$ | $S,T$ | $L,S$ | $T,A$ | $B,A$ | $L,B$ | $L,z$ | $B,z$ |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| $m$ | 44 | 44 | 40 | 38 | 28 | 14 | 42 | 30 |
-
-Here is the arithmetic behind `short_obstruction`. If $p\le q$, up is legal at $p$ and $d\le2m$, then the first two comparisons force $q>p+d+m$. There is an analogous statement for down. Applying this first to $L,A$ and $S,T$ gives $A>L+d+44$ and $T>S+d+44$. Comparing $L,S$ gives $S+40<L<u-96$. In particular $L>-56$. The comparisons of $T,A$ force $T+d+38<A$. It follows that $d<55$.
-
-Now $B+28<A$ and $B+d+28<A$, while $B>L+d+14$. If $z<L$, its distance from $L$ forces $L>-54$, which contradicts the preceding bounds on $B$. The remaining order forces $z>L+d+42$ and then $z>B+d+30$, also impossible. The intermediate magnitude 34 and the zero prefix supply exactly the extra tests at the lower end of the range.
-
-See [Sec3_4_Lift](../C95/Sec3_4_Lift.lean), `short_tests`, `short_walk`, `short_both` and `no_short_marked_row`.
-
-## 4. Lifting a comparison without losing a period
-
-Set $\tau=d-H$, $k=|\tau|$, $W=H+k$. At a marked row, a projection sends the input heights into an interval of width $W$. Two real lifts $F(s),G(s)$ describe labels $s$ and $s-Q$ on opposite halves, with a half-period shift. A modular estimate on their difference permits an unknown multiple of $W$. The choice of that multiple matters for the winding count.
-
-For the tilted comparison the target estimate is
+Write $z_i(a)$ for the height with label $a$ after $i$ rows under a common rule. Suppose a legal continuation from $z_i(a)$ ends at $y$. It can be a new continuation. It need only share the prefix through $i$ with the original history. Comparing the prefix of label $b$ with this path at every earlier vertex gives
 
 $$
-|F(s)-G(t)| \le |s-t-1| + k/2+3
+\Phi(b+y)<|z_j(a)-z_j(b)|<184-\Phi(b+y)\quad(0\le j\le i).
 $$
 
-on the ranges specified in `pivot_tilted`. The central comparisons are obtained using nearby anchors. One endpoint argument for $2\le s\le3$ links $F(s)$ to $G(11)$ through $G(23)$ and $F(21)$. The underlying four labels are $(s,-25,21,-37)$. Three links have real estimates. For the last link take the short modular representative. If the four signed differences do not add to zero, their sum has magnitude at least $W$.
+For the second inequality, start with the actual label distance at $j=0$. If the steps coincide, the distance stays unchanged. Otherwise the common rule makes the higher path go down and the lower one go up. Starting from a gap $g$, the new gap is $|d-g|$ for row size $d\le184$. The strict lower bound on $g$ thus gives the upper bound after this step. This argument can be applied retrospectively, even to a continuation which immediately leaves the common rule.
 
-The four size bounds put the sum of absolute values below $2W-136$. A wrong representative thus requires $136<W\le138$ and $W=d$. Reverse the direction if necessary. Subtract the oriented differences from $W/2$. The resulting four positive arc lengths have sum at most $W$. For the three consecutive arcs with known input congruences, actual differences are either the arc itself or the arc minus $W$. Two consecutive negative translates would exceed the available strip width. The common rule now permits two adjacent arcs to be tested with one tracked terminal value, at label 21 or label −37. The combined price bounds used by `F_L` are 80 and 73, respectively. In either case the strict comparison contradicts the available sum of the two arcs. Reflection supplies the other end.
-
-The same idea controls short substeps. A step of length at most two with lifted change greater than 54 would leave less than 84 for two consecutive arcs. At least one of the two outer endpoints supplies the stronger continuation estimate, forcing a sum of at least 84. The resulting bounds on both halves apply also between grid labels.
-
-Key lemmas in [Sec3_4_Lift](../C95/Sec3_4_Lift.lean) include `arc_chain`, `pay_sum`, `quartet`, `F_L`, `G_R`, `nearby`, `two_arcs` and `end_steps`. See [TurnLift](../C95/TurnLift.lean) for `phase_smooth`.
-
-## 5. Coupling the two jumps
-
-The grid goes from −46 to −2 and from 2 to 46, with step two on each half. The jumps through zero and across the period require separate estimates. For a large label $t=\pm46$ put
+Here is a concrete use. Let $50\le d\le72$, let $p$ be a tracked height before this row, and try either legal step from it. Let $q$ and $z$ be two comparison heights. We can compare against the continuation at two vertices. If its endpoint forces a sum of prices at least $P$, we get
 
 $$
-b_t=6-f+A_{\operatorname{sign}(t)}.
+P < |p-q\pm d| + \min\{|p-z|,184-|p-z|\}.
 $$
 
-Against $s=\pm2$ the continuation from $t$ has price at least $|t-s|-b_t$. This follows by considering the central and outer terminal alternatives in $\Phi$. The joint bound in section 2 implies $b_{46}+b_{-46}<12$. Thus an unusually large loss on one side leaves less than six on the other.
+The first comparison uses the opposite step of the row in a splice. The second uses a tracked prefix at the present vertex. The proof supplies the assumptions needed for each comparison. In particular, the second comparison needs the common history.
 
-Here is how that saves room. The preliminary bound $k+20$ suffices for $k\le38$. Otherwise $134<W=d\le138$. Orient the two full increments $X,Y$ so that $X\ge36$ and $Y\ge-6$. For a putative oriented jump $J>58$ the complementary arcs $Z,U$ obey
+Choose a sign $e$ so that the terminal deficit for $44e$ is at most 2. Use the labels $44e,2e,-44e,-2e,-34e$, along with an additional prefix at label zero. For example, with $p$ on $44e$ and the appropriate accuracy bound 2, the labels $-34e,-2e$ give $P=56$. Across all the comparisons, these constraints contradict both possible orders of the tracked heights. No row in the displayed size range can occur in the body of this normalized counterexample.
 
-$$
-X+Z=Y+U=W-J<80,\qquad Z,U\ge40.
-$$
+See `short_retro`, `TwinPrices`, `short_twin` and `no_short_marked_row` in [Sec3_4_Lift](../C95/Sec3_4_Lift.lean).
 
-In particular $Z<44$. A small-label test of price 44 forces the corresponding input difference to be $Z-W$ and fixes the move at that endpoint. Two successive translates by $-W$ cannot fit in the strip since $2W-(X+Z)>192$. Consequently $X$ must pay the large-label price $44-b_{46}$, after relabelling signs if necessary.
+## 4. Real representatives and the two grids
 
-If $Z$ is charged to the other large label, the two strict prices sum to at least $44+48-12=80$, a contradiction. If both are charged to the same large label, its loss must exceed six, so the other loss is below six. The fixed move and the common rule then force $Y$ and $U$ to pay prices exceeding 38 and 42, again a contradiction. Hence the jump is at most 58. The opposite direction is handled by the orientation bounds.
+At a marked row let $\tau=d-92$, $k=|\tau|$ and $W=92+k$. Here $k\le42$. The projected positions have period $W$. Two lifts $F(s),G(s)$ compare the labels $s$ and $s-46$ with a shift of half a period. Upper bounds on distances modulo $W$ allow a choice of translate. Retaining a consistent real representative is essential when counting turns. The anchors use 24 and 22. A four-edge comparison bounds the possible change of sheet near an endpoint.
 
-The precise sign cases are in [TurnShortEdges](../C95/TurnShortEdges.lean), `age_large`, `guard_arc`, `Scene.jump` and `jump_large`. [TurnSpan](../C95/TurnSpan.lean) combines the bounds in `jump_zero` and `jump_wrap`.
+The following estimate applies to real labels, including the points between grid positions. Take $a,c$ of the same sign with $2\le x=|a|\le y=|c|\le44$ and $y-x\le2$. Introduce a label $b$ of the opposite sign. Its magnitude can be taken from this list, in order.
 
-## 6. The exit and the contradiction
+| Condition | $\lvert b\rvert$ |
+| --- | ---: |
+| $x\le4$ | $46-y$ |
+| $40\le x\le y\le42$ | $6$ |
+| $42\le x$ | $4$ |
+| Otherwise | $46-x$ |
 
-The initial and terminal marks have opposite signs. Choose a positive mark followed by a negative mark, with only unmarked rows between them. The odd-cycle comparison transports order counts through this block. As in Xu's argument, an additional large label one unit inward and the joint deficit estimate rule out a long exit. At a row exit we have $\tau\le17+f/2<18$ and $k\le20$. See [Sec5_OddCycles](../C95/Sec5_OddCycles.lean), `exit_tuned` and `exit_is_final_or_close`.
+Suppose the step $J$ between the chosen lifts is too large. Two short complementary arcs through $b$ then have lengths $X,Y$ with $X+Y=W-J$. The actual up/down choice on the middle path determines which arc can be tested using that path. The common rule allows the other arc to be tested from the appropriate outer path. The amount required is bounded in both directions. Near $x=2$, when both continuations finish near the boundary, one uses their joint terminal separation. In the mixed case the errors obey $f+r=2$. Away from this end the two label distances lie in $[46,48]$ and a signed comparison improves the price of an arc.
 
-An actual exit gives a better bound of 36 for the absolute phase steps. For $k\le16$ the jump estimate $k+20$ is enough. On a shorter row the two endpoint pairs have error at most $k/2+4$ in place of $k/2+8$. For $\tau>16$ the exceptional decrease yields a gap strictly between $W+38$ and 156. The corresponding full lift increment is congruent to the negative of that gap and at most six. It must therefore be at most $-38$. Combining this with the paired bounds gives the required jump bound since $k\le18$ here. See [TurnExitSteps](../C95/TurnExitSteps.lean), `short_limits`, `long_limit` and `exit_steps`.
+The sum of the two prices is at least 82 throughout, and at least 84 when $6\le x\le y\le42$. Since $W\le134$, this bounds the ordinary step by 52 and by 50 respectively. These are inequalities on the lifts themselves.
 
-For the last stage, the entrance lift advances by one period in 46 edges. The entrance ordering bounds give a run of 23 consecutive edges on the same sheet. Across that half-period, compare the outgoing height $z$ with two tests $\ell,\ell-d$ and use the lifted representative $L$ to correct the order count by $(\ell-L)/W$. The common tests transport the corrected count across the run. The exit lift drops by at least 40 over the run, while the two endpoint heights differ by more than 42. The strict endpoint margins contradict the transported count. When the block ends at the final vertex instead, the terminal order count over a period gives the contradiction.
+There are two indexing conventions.
 
-The relevant steps are `clean_real`, `transport`, `half_lower`, `exclude_row_given_tests`, `common_pair`, `exclude_row` and `exclude_final` in [TurnMoving](../C95/TurnMoving.lean), [TurnAlgebra](../C95/TurnAlgebra.lean), [TurnRow](../C95/TurnRow.lean) and [TurnTerminal](../C95/TurnTerminal.lean). [TurnFinal](../C95/TurnFinal.lean) rules out the two-reference configuration. [Main](../C95/Main.lean) discharges the original contradiction and applies the [uncrossing reduction](../C95/Routing.lean). The [infimum proof](../C95/Interval.lean) and [known lower example](lower.md) are separate from the upper-bound argument.
+* Each of the two orientation cycles has 43 edges. Near a possible reversal of a short projected difference, a continuation test against the other reference constrains the overlap. Applying the order count on the better oriented cycle first rules out the ambiguity on the other cycle.
+* The winding argument uses 44 labels modulo 92. In integer coordinates the extended list is $g(i)=2i-44+2\lfloor i/22\rfloor$. It obeys $g(i+22)=g(i)+46$. Ordinary steps have size two, and the two remaining gaps have size four. At these gaps the phase step is at most 58.
+
+See [Sec3_4_Lift](../C95/Sec3_4_Lift.lean) for `quartet`, `two_arcs`, `choose_pivot`, `pivot_sum`, `end_substep_F`, `end_substep_G` and `near_reversal`. See [Sec5_OddCycles](../C95/Sec5_OddCycles.lean) for orientation counts, and [TurnGrid](../C95/TurnGrid.lean), [TurnShortEdges](../C95/TurnShortEdges.lean) and [TurnSpan](../C95/TurnSpan.lean) for the winding grid.
+
+## 5. Dividing the two error allowances
+
+Choose a positive mark followed by a negative mark with unmarked rows between them. The odd-cycle comparison forces $\tau\le17+f/2<18$ if the exit is a row. The short-row exclusion gives $k\le20$ there. Using the exceptional decrease improves the actual exit phase steps to at most 36.
+
+The winding argument transports a comparison across two neighboring paths. A suitable comparison on each path gives a strict separation greater than $46-P$ or $46-P'$ respectively. In order to prevent a change of order we can compare the phase step to their sum. Thus for an upper bound $J$ on that step, the relevant constraint is $P+P'\le92-J$. We use three bounds.
+
+| Pair | $J$ | Largest allowed sum |
+| --- | ---: | ---: |
+| Ordinary, with both magnitudes in $[6,42]$ | 50 | 42 |
+| Other ordinary pairs | 52 | 40 |
+| Gaps of length four | 58 | 34 |
+
+This distinction matters at the cut joining $44$ to $-44$. Away from the case where the test is close enough to an actual input, folding a continuation against the appropriate reference allows 18 in general. By [fold_cut_trial](../C95/TurnFoldExit.lean), we can take 16 for a deficit at most 2. Since $A_++A_-<4$, at least one side meets that test. The sum suffices. For ordinary pairs the division argument uses the magnitude of the antipodal label and tests at the two boundaries. Near the small and large ends, a test using the other large input supplies the missing comparison.
+
+A small change of lifted value can hide a change of period in the true representatives. In the case needing an extra test, the prefixes at neighboring labels have heights $p,q$ at one vertex, with $56\le |p-q|\le86$. This gives an accurate continuation from $p$. Fold against the reference for label $s$ using the allowance $|s|+A(s)-4$. Either one finds the required continuation directly or the distance to the reference is very large. In that case $q$ is substantially closer. Translation to $q$ forces a suffix whose endpoint violates the splice test for the neighboring label. This argument also treats the wrap from $44$ to $-44$.
+
+The entrance advances by a period. The order comparisons give a run of 22 edges on the same sheet. Across it one transports an order count corrected by the period of the chosen representative. At a row exit the phase drops by at least 38 over the run and the two tracked endpoint heights differ by more than 40. The two endpoint inequalities for the corrected count are incompatible. At a terminal exit the contradiction follows from transport over a full period. Thus no counterexample gives the required two references.
+
+See [TurnTranslate](../C95/TurnTranslate.lean), [TurnExitSteps](../C95/TurnExitSteps.lean), [TurnGap](../C95/TurnGap.lean), [TurnInputs](../C95/TurnInputs.lean), [TurnSuffix](../C95/TurnSuffix.lean), [TurnMoving](../C95/TurnMoving.lean), [TurnRow](../C95/TurnRow.lean), [TurnTerminal](../C95/TurnTerminal.lean) and [TurnFinal](../C95/TurnFinal.lean). [Main](../C95/Main.lean) obtains the arbitrary-length theorem and uses [Routing](../C95/Routing.lean) for the cycle reduction. [Interval](../C95/Interval.lean) proves attainment and checks the [lower example](lower.md).
