@@ -99,7 +99,12 @@ See [Sec3_4_Lift](../C95/Sec3_4_Lift.lean) for `quartet`, `two_arcs`, `choose_pi
 
 Choose a positive mark followed by a negative mark with unmarked rows between them. The odd-cycle comparison forces $\tau\le17+f/2<18$ if the exit is a row. The short-row exclusion gives $k\le20$ there. Using the exceptional decrease improves the actual exit phase steps to at most 36.
 
-The winding argument transports a comparison across two neighboring paths. A suitable comparison on each path gives a strict separation greater than $46-P$ or $46-P'$ respectively. In order to prevent a change of order we can compare the phase step to their sum. Thus for an upper bound $J$ on that step, the relevant constraint is $P+P'\le92-J$. We use three bounds.
+The winding argument transports a comparison across two neighboring paths. In the case of a shared test walk, [`FoldPair`](../C95/TurnInputs.lean#L47-L54) imposes two kinds of bounds on the errors $P,P'$.
+
+1. **Each error is at most 21.** At every vertex of the block, [`TurnGap`](../C95/TurnGap.lean#L33-L35) gives strict separations greater than $46-P$ and $46-P'$ from the test walk. Both separations therefore exceed 25. This lets [`turn_order_pair`](../C95/TurnSuffix.lean#L47-L56) transport the order count for each path.
+2. **The sum satisfies $P+P'\le 92-J$.** Here $J$ bounds the phase step on this edge. At the entrance, if the test walk lay between the two paths, their distance would exceed $(46-P)+(46-P')\ge J$. The phase step bound rules this out on the same sheet. This is the additional comparison in [`turn_nojump_pair`](../C95/TurnSuffix.lean#L58-L82).
+
+The individual caps apply in all three rows.
 
 | Pair | $J$ | Largest allowed sum |
 | --- | ---: | ---: |
@@ -107,7 +112,11 @@ The winding argument transports a comparison across two neighboring paths. A sui
 | Other ordinary pairs | 52 | 40 |
 | Gaps of length four | 58 | 34 |
 
-This distinction matters at the cut joining $44$ to $-44$. Away from the case where the test is close enough to an actual input, folding a continuation against the appropriate reference allows 18 in general. By [fold_cut_trial](../C95/TurnFoldExit.lean), we can take 16 for a deficit at most 2. Since $A_++A_-<4$, at least one side meets that test. The sum suffices. For ordinary pairs the division argument uses the magnitude of the antipodal label and tests at the two boundaries. Near the small and large ends, a test using the other large input supplies the missing comparison.
+This distinction matters at the cut joining $44$ to $-44$. Away from the case where the test is close enough to an actual input, folding a continuation against the appropriate reference allows 18 in general. By [fold_cut_trial](../C95/TurnFoldExit.lean), we can take 16 for a deficit at most 2. Since $A_++A_-<4$, at least one side meets that test. The two costs can therefore be bounded by 16 and 18 in some order. Both are at most 21 and their sum is 34. By contrast, 22 and 12 would meet the sum bound but give only a strict lower bound of 24 for the first separation, which does not guarantee a separation above 25.
+
+This distinction between the individual and joint bounds clarifies a point raised in the Palomar review of [the submitted version](https://github.com/exusiaiwei/ring-loading-lean/tree/d9ee47ec60e3b099c8bc447f4b669815b911259a). Both conditions were already explicit in the Lean proof.
+
+For ordinary pairs the division argument uses the magnitude of the antipodal label and tests at the two boundaries. Near the small and large ends, a test using the other large input supplies the missing comparison.
 
 A small change of lifted value can hide a change of period in the true representatives. In the case needing an extra test, the prefixes at neighboring labels have heights $p,q$ at one vertex, with $56\le |p-q|\le86$. This gives an accurate continuation from $p$. Fold against the reference for label $s$ using the allowance $|s|+A(s)-4$. Either one finds the required continuation directly or the distance to the reference is very large. In that case $q$ is substantially closer. Translation to $q$ forces a suffix whose endpoint violates the splice test for the neighboring label. This argument also treats the wrap from $44$ to $-44$.
 

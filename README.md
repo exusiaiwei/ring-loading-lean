@@ -48,7 +48,7 @@ The target is 229 for maximum demand 184. The proof uses two walks near the edge
 * A continuation from a tracked path constrains its past separation from every other tracked prefix. The same final height has to pass multiple tests. Combining these restrictions excludes every marked row of size 50 through 72.
 * For paths starting at most two units apart, an intermediate path on the opposite side controls the difference of real representatives. This gives bounds of 50 in the middle and 52 near the ends.
 * A possible reversal near the strip boundary is tested through the order count on the other of two odd cycles.
-* In the winding argument, the gap required on a pair of adjacent paths depends on their positions. We also let the two paths incur different errors as long as their sum stays within the allowance. At an exit, a neighboring prefix can supply a good continuation.
+* In the winding argument, the gap required on a pair of adjacent paths depends on their positions. The errors may differ. Each must be at most 21, and their sum must also meet the bound for that pair (42, 40 or 34). At an exit, a neighboring prefix can supply a good continuation.
 
 The [proof guide](notes/proof.md) follows these changes through the winding argument. The [lower example](notes/lower.md) has a short independent check.
 
