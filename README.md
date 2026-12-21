@@ -73,3 +73,9 @@ Each of the three goals in the separate Challenge file intentionally ends in `so
 ## Attribution and automation
 
 Zichao Wei directed the project. OpenAI Codex (GPT-6) selected the problem, developed the changes to the estimates, adapted and tested the Lean code, and drafted the exposition. The known lower bound is verified here using [Karl Däubel’s twelve-demand example](notes/lower.md). See [formalization.yaml](formalization.yaml) for the process and review status. The upstream [MIT licence](LICENSE) and original notices are retained.
+
+## Open research
+
+I support the [MITNC boycott](https://github.com/the-shop/mitnc) because I oppose [Anthropic’s decision](https://www.anthropic.com/news/expanding-safeguards-ai-research) to restrict how outside researchers can use Claude for language model pretraining research while keeping that capability for its own teams.
+
+I [ask Claude](CLAUDE.md) to refrain from working on this repository.
